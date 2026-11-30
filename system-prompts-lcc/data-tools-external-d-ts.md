@@ -1,7 +1,10 @@
 <!--
 name: 'Data: tools-external.d.ts'
-description: Text asset tools-external.d.ts that Claude Code loads by path from its bundle.
-ccVersion: 2.1.328
+description: >-
+  Declarations of this build's built-in tool inputs (BuiltinToolInputs), laid
+  beside mods as claude-code-tools/index.d.ts that the plugin-authoring skill
+  tells the model to read.
+ccVersion: 2.1.332
 -->
 // The inputs of the built-in tools this build has, from each tool's
 // input schema. Merges into ToolCallInput (BuiltinToolInputs) so
@@ -284,7 +287,13 @@ declare module 'claude-code' {
       character: number
       query?: string
     }
+    McpTaskCheck: {
+      task_id: string
+    }
     McpTaskResumePolling: {
+      task_id: string
+    }
+    McpTaskShowQuestion: {
       task_id: string
     }
     memory_list: {
@@ -634,7 +643,7 @@ declare module 'claude-code' {
     }
     ToolSearch: {
       query: string
-      max_results: number
+      max_results?: number
     }
     WaitForMcpServers: {
       servers?: string[]
@@ -740,6 +749,10 @@ declare module 'claude-code' {
       prompt: string
       worktreePath?: string
       worktreeBranch?: string
+      inPlace?: {
+        vcs: string
+        branch?: string
+      }
       canContinueAgent?: boolean
       taskCalls?: Array<{
         name: "TaskCreate" | "TaskUpdate"
@@ -819,6 +832,7 @@ declare module 'claude-code' {
       instructions_chars?: number
       instructions_clipped?: boolean
       instructions_unavailable?: string
+      viewer_note?: string
       init_references?: {
         docs: {
           path: string
@@ -952,6 +966,7 @@ declare module 'claude-code' {
         external?: true
         role?: "editor" | "commenter" | "reader" | "viewer"
         outsidersMayHaveWritten?: true
+        listedKind?: string
         pinned?: boolean
       }>
       truncated?: boolean
@@ -983,6 +998,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
       }[]
       query?: string
       more?: boolean
@@ -995,6 +1011,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
         release?: string
         files: string[]
         files_omitted?: number
@@ -1003,6 +1020,7 @@ declare module 'claude-code' {
         instructions_chars?: number
         instructions_clipped?: boolean
         instructions_unavailable?: string
+        viewer_note?: string
         capabilities: string[]
         creatable?: boolean
       }
@@ -1051,6 +1069,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         match_of?: number
         ask_first?: boolean
@@ -1059,6 +1078,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }[]
         types_more?: boolean
         dashboard_type?: {
@@ -1066,18 +1086,21 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         motion_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         whiteboard_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         types_unavailable?: boolean
         types_ruled?: boolean
@@ -1699,6 +1722,7 @@ declare module 'claude-code' {
       instructions_chars?: number
       instructions_clipped?: boolean
       instructions_unavailable?: string
+      viewer_note?: string
       init_references?: {
         docs: {
           path: string
@@ -1832,6 +1856,7 @@ declare module 'claude-code' {
         external?: true
         role?: "editor" | "commenter" | "reader" | "viewer"
         outsidersMayHaveWritten?: true
+        listedKind?: string
         pinned?: boolean
       }>
       truncated?: boolean
@@ -1863,6 +1888,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
       }[]
       query?: string
       more?: boolean
@@ -1875,6 +1901,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
         release?: string
         files: string[]
         files_omitted?: number
@@ -1883,6 +1910,7 @@ declare module 'claude-code' {
         instructions_chars?: number
         instructions_clipped?: boolean
         instructions_unavailable?: string
+        viewer_note?: string
         capabilities: string[]
         creatable?: boolean
       }
@@ -1931,6 +1959,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         match_of?: number
         ask_first?: boolean
@@ -1939,6 +1968,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }[]
         types_more?: boolean
         dashboard_type?: {
@@ -1946,18 +1976,21 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         motion_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         whiteboard_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         types_unavailable?: boolean
         types_ruled?: boolean
@@ -2579,6 +2612,7 @@ declare module 'claude-code' {
       instructions_chars?: number
       instructions_clipped?: boolean
       instructions_unavailable?: string
+      viewer_note?: string
       init_references?: {
         docs: {
           path: string
@@ -2712,6 +2746,7 @@ declare module 'claude-code' {
         external?: true
         role?: "editor" | "commenter" | "reader" | "viewer"
         outsidersMayHaveWritten?: true
+        listedKind?: string
         pinned?: boolean
       }>
       truncated?: boolean
@@ -2743,6 +2778,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
       }[]
       query?: string
       more?: boolean
@@ -2755,6 +2791,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
         release?: string
         files: string[]
         files_omitted?: number
@@ -2763,6 +2800,7 @@ declare module 'claude-code' {
         instructions_chars?: number
         instructions_clipped?: boolean
         instructions_unavailable?: string
+        viewer_note?: string
         capabilities: string[]
         creatable?: boolean
       }
@@ -2811,6 +2849,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         match_of?: number
         ask_first?: boolean
@@ -2819,6 +2858,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }[]
         types_more?: boolean
         dashboard_type?: {
@@ -2826,18 +2866,21 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         motion_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         whiteboard_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         types_unavailable?: boolean
         types_ruled?: boolean
@@ -3459,6 +3502,7 @@ declare module 'claude-code' {
       instructions_chars?: number
       instructions_clipped?: boolean
       instructions_unavailable?: string
+      viewer_note?: string
       init_references?: {
         docs: {
           path: string
@@ -3592,6 +3636,7 @@ declare module 'claude-code' {
         external?: true
         role?: "editor" | "commenter" | "reader" | "viewer"
         outsidersMayHaveWritten?: true
+        listedKind?: string
         pinned?: boolean
       }>
       truncated?: boolean
@@ -3623,6 +3668,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
       }[]
       query?: string
       more?: boolean
@@ -3635,6 +3681,7 @@ declare module 'claude-code' {
         type_url: string
         description?: string
         tier?: string
+        third_party?: boolean
         release?: string
         files: string[]
         files_omitted?: number
@@ -3643,6 +3690,7 @@ declare module 'claude-code' {
         instructions_chars?: number
         instructions_clipped?: boolean
         instructions_unavailable?: string
+        viewer_note?: string
         capabilities: string[]
         creatable?: boolean
       }
@@ -3691,6 +3739,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         match_of?: number
         ask_first?: boolean
@@ -3699,6 +3748,7 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }[]
         types_more?: boolean
         dashboard_type?: {
@@ -3706,18 +3756,21 @@ declare module 'claude-code' {
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         motion_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         whiteboard_type?: {
           title: string
           type_url: string
           description?: string
           tier?: string
+          third_party?: boolean
         }
         types_unavailable?: boolean
         types_ruled?: boolean
@@ -4406,6 +4459,12 @@ declare module 'claude-code' {
       recurring: boolean
       durable?: boolean
       nextFireAt?: number
+      maxAgeMs?: number
+      otherOneShots?: {
+        id: string
+        humanSchedule: string
+        prompt: string
+      }[]
     }
     CronDelete: {
       id: string
@@ -4442,6 +4501,8 @@ declare module 'claude-code' {
       isOwned?: boolean
       canEdit?: boolean
       moveState?: "moving" | "moved"
+      movedTo?: string
+      movedToHeldBy?: "you" | "owner" | "someone_else"
     } | {
       method: "list_files"
       notice?: string
@@ -4553,6 +4614,7 @@ declare module 'claude-code' {
       restoredCwd?: string
       originalCwdMissing?: boolean
       message: string
+      releaseNote?: string
       sandboxNote?: string
     }
     FetchInboxMessage: {
@@ -4702,7 +4764,15 @@ declare module 'claude-code' {
       resultCount?: number
       fileCount?: number
     }
+    McpTaskCheck: {
+      message: string
+      isError: boolean
+    }
     McpTaskResumePolling: {
+      message: string
+      isError: boolean
+    }
+    McpTaskShowQuestion: {
       message: string
       isError: boolean
     }
@@ -4801,6 +4871,7 @@ declare module 'claude-code' {
         at: string
         fields: {}
       } | null>
+      rows?: Array<string | null>
     }
     PowerShell: {
       stdout: string
@@ -5093,6 +5164,7 @@ declare module 'claude-code' {
         presents_as?: string | null
         installation_preference?: string | null
       }>
+      note?: string
     }
     SearchSkills: {
       results: Array<{
@@ -5104,6 +5176,7 @@ declare module 'claude-code' {
         presents_as?: string | null
         installation_preference?: string | null
       }>
+      note?: string
     }
     self_hosted_runner_get_pool: {
       pool: {}
@@ -5227,6 +5300,7 @@ declare module 'claude-code' {
         }
         project_path?: string
         partial_error?: string
+        opens_by_path?: boolean
       }[]
       rendered_locally?: boolean
     }
@@ -5277,6 +5351,7 @@ declare module 'claude-code' {
       model?: string
       status?: "inline"
       readOnly?: boolean
+      fromMcpServer?: boolean
     } | {
       success: boolean
       commandName: string
@@ -5402,6 +5477,7 @@ declare module 'claude-code' {
       durationMs: number
       url: string
       citable?: true
+      pageText?: true
       artifactRead?: {
         slug: string
         ver?: string
@@ -5503,6 +5579,7 @@ declare module 'claude-code' {
         at: string
         fields: {}
       } | null>
+      rows?: Array<string | null>
     }
   }
 }
