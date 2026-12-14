@@ -3,13 +3,15 @@ name: 'Data: platform-availability'
 description: >-
   claude-api skill reference file (platform-availability) inlined as <doc> or
   extracted for the model to Read when the skill's Reading Guide points to it.
-ccVersion: 2.1.326
+ccVersion: 2.1.336
 -->
 # Platform Availability
 
 Which features work on which provider platform. **This table is the single source of truth in this skill** - per-feature sections elsewhere point here instead of restating availability. When writing code for a third-party platform (Bedrock, Vertex, Foundry) or Claude Platform on AWS, check this table first; a feature not supported there means use the first-party Claude API surface or a different approach.
 
 Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (Anthropic-operated, same-day parity), **Bedrock** = Amazon Bedrock, **Vertex** = Google Cloud Vertex AI, **Foundry** = Microsoft Foundry. Yes = GA, beta = beta, No = not supported, unconfirmed = not verified either way when this was written.
+
+**{{FABLE_NAME}} and {{MYTHOS_NAME}} on Amazon Bedrock:** Bedrock serves them on \`bedrock-runtime\` only, so the Bedrock column doesn't settle what they support: that endpoint's page (\`shared/live-sources.md\`) lists what it lacks, except that automatic caching follows the table below. The docs list neither model on Bedrock for on-demand, background or keep-tail compaction, the tool runner compaction helper, fallback credit, mid-conversation tool changes, or the SDK classes that connect browser or computer use to your own browser or desktop, so don't count on these. Token counting is unconfirmed too.
 
 **Claude Models on Google Cloud (Anthropic managed)** has no column: see the section after the table. The docs call Claude on Vertex AI "Claude Models on Google Cloud (Google managed)".
 
@@ -21,7 +23,7 @@ Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (An
 | Adaptive thinking / effort | Yes | Yes | Yes | Yes | Yes | |
 | Extended thinking | Yes | Yes | Yes | Yes | Yes | |
 | Prompt caching (5m, 1h) | Yes | Yes | Yes | Yes | Yes | |
-| Automatic prompt caching | Yes | Yes | Yes | Yes | Yes | The legacy Bedrock integration (Opus 4.6 and earlier) rejects top-level \`cache_control\` with a 400 - explicit breakpoints only there |
+| Automatic prompt caching | Yes | Yes | Yes | Yes | Yes | On Bedrock's \`bedrock-runtime\` endpoint, older models may reject top-level \`cache_control\` with a 400: Claude Opus 4.5 and Claude Sonnet 4.5 did on 2026-11-11. If you get that 400, use explicit breakpoints |
 | Token counting | Yes | Yes | Yes | Yes | Yes | |
 | Citations | Yes | Yes | Yes | Yes | Yes | |
 | Search results content blocks | Yes | Yes | Yes | Yes | Yes | |
@@ -53,14 +55,14 @@ Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (An
 | &nbsp;&nbsp;Files API | Yes | Yes | No | No | Yes | Foundry: Hosted on Anthropic deployments only - Hosted on Azure returns a 400 |
 | &nbsp;&nbsp;Models API | Yes | Yes | No | No | No | |
 | **Other** | | | | | | |
-| &nbsp;&nbsp;Mid-conversation system messages | Yes | Yes | Yes | Yes | No | {{PREV_OPUS_NAME}}, {{OPUS_NAME}}, Claude Opus 4.8, Claude Fable 5, {{PREV_FABLE_NAME}}, {{FABLE_NAME}}, Claude Mythos 5, {{PREV_MYTHOS_NAME}}, {{MYTHOS_NAME}}, {{SONNET_NAME}}, {{HAIKU_NAME}}; not {{PREV_SONNET_NAME}}. Bedrock's InvokeModel API takes them on fewer models: no ARN-versioned models, no older Mythos models, and {{FABLE_NAME}} and {{MYTHOS_NAME}} only where offered |
+| &nbsp;&nbsp;Mid-conversation system messages | Yes | Yes | Yes | Yes | No | {{PREV_OPUS_NAME}}, {{OPUS_NAME}}, Claude Opus 4.8, Claude Fable 5, {{PREV_FABLE_NAME}}, {{FABLE_NAME}}, Claude Mythos 5, {{PREV_MYTHOS_NAME}}, {{MYTHOS_NAME}}, {{SONNET_NAME}}, {{HAIKU_NAME}}; not {{PREV_SONNET_NAME}}. Bedrock's InvokeModel API takes them on fewer models: no ARN-versioned models and no older Mythos models |
 | &nbsp;&nbsp;Mid-conversation tool changes | beta | beta | beta | beta | No | Same models as mid-conversation system messages. By reference: beta \`mid-conversation-tool-changes-2026-07-01\`. By value or by reference, on the Claude API, Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed): beta \`inline-tools-2026-09-15\`. Bedrock: not through the InvokeModel API, per the docs |
 | &nbsp;&nbsp;Turn-scoped (\`clear_at\`) system messages | beta | beta | beta | beta | No | Same models as mid-conversation system messages; beta \`mid-conversation-system-clear-at-2026-08-21\` (on Bedrock/Vertex pass the value as a beta) |
 | &nbsp;&nbsp;Per-message \`effort\` (system message \`output_config\`) | beta | beta | beta | beta | beta | {{FABLE_NAME}}, {{MYTHOS_NAME}}, {{PREV_FABLE_NAME}}, {{PREV_MYTHOS_NAME}}, {{PREV_OPUS_NAME}}, {{OPUS_NAME}}, {{SONNET_NAME}} and {{HAIKU_NAME}} (thinking on only - a 400 with \`between_tools\` on the first, \`disabled\` on the second); beta \`mid-conversation-output-config-2026-07-01\`; on the Claude API and Google Cloud ({{FABLE_NAME}} and {{MYTHOS_NAME}} where offered), open to any organization that sends the header. Claude Platform on AWS: not the Mythos models. Claude in Amazon Bedrock: {{PREV_FABLE_NAME}}, {{PREV_MYTHOS_NAME}} and {{OPUS_NAME}}; through the Bedrock InvokeModel API, {{FABLE_NAME}}, {{MYTHOS_NAME}}, {{PREV_FABLE_NAME}} and {{OPUS_NAME}}, with the value in the request body's \`anthropic_beta\` array. Foundry: all the models above, with the Fable and Mythos models on Hosted on Anthropic deployments only |
 | &nbsp;&nbsp;\`thinking.display: "updates"\` | beta | beta | beta | beta | beta | {{FABLE_NAME}}, {{MYTHOS_NAME}}, {{PREV_FABLE_NAME}}, {{PREV_MYTHOS_NAME}}, Claude Fable 5, {{OPUS_NAME}}, {{SONNET_NAME}} (with adaptive thinking); beta \`thinking-display-updates-2026-08-18\` (pass the beta value per platform); without it \`"updates"\` is rejected as an unknown \`display\` value |
 | &nbsp;&nbsp;Thinking block-binding controls | beta | beta | beta | beta | unconfirmed | \`thinking.block_binding\` + \`input_transformations\`; beta \`thinking-binding-controls-2026-08-01\` (the same beta name on the Claude API, Claude Platform on AWS, Bedrock, and Vertex - Bedrock: the \`anthropic-beta\` header on Claude in Amazon Bedrock, the \`anthropic_beta\` body field on InvokeModel; Vertex: the \`anthropic-beta\` HTTP header); Foundry unconfirmed; wherever the header is rejected, use strip-and-retry; the history-editing enforcement itself follows the rule in \`shared/model-migration.md\` -> Migrating to {{PREV_FABLE_NAME}} from Claude Fable 5 (on {{FABLE_NAME}} and {{MYTHOS_NAME}} it is enforced for every account) |
 | &nbsp;&nbsp;Server-side \`fallbacks\` | beta | beta | No | No | No | \`"default"\` -> beta \`server-side-fallback-2026-07-01\`; array form -> either that or beta \`server-side-fallback-2026-06-01\` |
-| &nbsp;&nbsp;Fast mode | Yes | No | No | unconfirmed | Yes | {{OPUS_NAME}}: $8 / $40, no beta flag; Foundry: hosted on Azure only, as a separate \`{{OPUS_ID}}-fast\` deployment. {{PREV_OPUS_NAME}} / Opus 4.8: research preview on the first-party API, beta \`fast-mode-2026-02-01\`, $10 / $50; Opus 4.8 until 2026-11-30. {{FABLE_NAME}} and {{MYTHOS_NAME}}: SKILL.md -> Fast Mode. On Vertex and Foundry they are available only if the Fast Mode page in \`shared/live-sources.md\` names them, which is why the Vertex cell says unconfirmed. On Vertex, read that page before adding or removing \`speed\`. Fast mode on the Opus models isn't available on Vertex |
+| &nbsp;&nbsp;Fast mode | Yes | No | No | unconfirmed | Yes | {{OPUS_NAME}}: $8 / $40, no beta flag; Foundry: hosted on Azure only, as a separate \`{{OPUS_ID}}-fast\` deployment. {{PREV_OPUS_NAME}}: research preview on the first-party API, beta \`fast-mode-2026-02-01\` in Messages API requests, $10 / $50. {{FABLE_NAME}} and {{MYTHOS_NAME}}: SKILL.md -> Fast Mode. On Vertex and Foundry they are available only if the Fast Mode page in \`shared/live-sources.md\` names them, which is why the Vertex cell says unconfirmed. On Vertex, read that page before adding or removing \`speed\`. Fast mode on the Opus models isn't available on Vertex |
 | &nbsp;&nbsp;Cache diagnostics | beta | No | No | No | No | First-party API only |
 | &nbsp;&nbsp;Task budgets | beta | beta | No | beta | beta | Beta header \`task-budgets-2026-03-13\` |
 
@@ -73,11 +75,11 @@ Before relying on a feature marked unconfirmed, check its page in \`shared/live-
 | Feature | Status here |
 |---|---|
 | OpenTelemetry tracing - API spans (destinations) | No |
-| Fast mode | Yes on Claude Opus 5.5: set \`speed: "fast"\` on a plain Messages request, without the \`fast-mode-2026-02-01\` beta flag. {{PREV_OPUS_NAME}} and Opus 4.8 are Claude API and Managed Agents only. {{FABLE_NAME}} and {{MYTHOS_NAME}}: read the Fast Mode page in \`shared/live-sources.md\` before adding or removing \`speed\`. Other models are unconfirmed; Claude Opus 4.6 with \`speed: "fast"\` returns a 400 here |
+| Fast mode | Yes on Claude Opus 5.5: set \`speed: "fast"\` on a plain Messages request, without the \`fast-mode-2026-02-01\` beta flag. In Managed Agents here, only {{OPUS_NAME}} has it. {{PREV_OPUS_NAME}} has it only on the Claude API (Messages and Managed Agents), not here. {{FABLE_NAME}} and {{MYTHOS_NAME}}: read the Fast Mode page in \`shared/live-sources.md\` before adding or removing \`speed\`. Other models are unconfirmed; Claude Opus 4.6 with \`speed: "fast"\` returns a 400 here |
 | Cache diagnostics | unconfirmed |
 | Task budgets | unconfirmed: the docs don't name this platform |
 | Thinking block-binding controls | unconfirmed |
-| Per-message \`effort\` (system message \`output_config\`) | beta on {{FABLE_NAME}}, {{MYTHOS_NAME}}, {{PREV_FABLE_NAME}}, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, {{SONNET_NAME}} and {{HAIKU_NAME}}; the per-message effort page doesn't list {{PREV_MYTHOS_NAME}} here |
+| Per-message \`effort\` (system message \`output_config\`) | beta on {{FABLE_NAME}}, {{MYTHOS_NAME}}, {{PREV_FABLE_NAME}}, {{PREV_MYTHOS_NAME}}, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, {{SONNET_NAME}} and {{HAIKU_NAME}} |
 | Managed Agents webhooks | unconfirmed |
 | MCP tunnels | No |
 | Computer use | beta; which tool versions it accepts is unconfirmed, except that {{FABLE_NAME}} and {{MYTHOS_NAME}} reject \`computer_20251124\` here, as they do everywhere but Amazon Bedrock |
@@ -178,7 +180,9 @@ azureAi->Foundry; *Beta suffix->beta; prop absent->No). Per-row citations:
   Context editing          ov:96
   Message threads          the Message Threads docs page's feature data, read 2026-10-29 before the live page existed;
                            that data and the guide's "Limitations" both list Claude Models on Google Cloud (Anthropic managed), so that platform's 1P reading holds
-  Automatic caching        ov:97
+  Automatic caching        ov:97; the Bedrock note differs from the docs, which say the whole endpoint rejects it:
+                           nightly model validation (real requests, \`us.\` profile) of 2026-11-11, and Opus 4.6
+                           going from the 400 on 2026-11-09 to accepting it on 2026-11-10
   Prompt caching 5m/1h     ov:98,99
   Token counting           ov:100
   Files API                ov:108; build-with-claude/files.mdx:17

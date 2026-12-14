@@ -3,7 +3,7 @@ name: 'Agent Prompt: /schedule slash command'
 description: >-
   Guides the user through scheduling, updating, listing, or running remote
   Claude Code agents on cron triggers via the Anthropic cloud API
-ccVersion: 2.1.332
+ccVersion: 2.1.336
 variables:
   - USER_REQUEST
   - ASK_USER_QUESTION_TOOL_NAME
@@ -14,12 +14,13 @@ variables:
   - DEFAULT_SCHEDULE_MODEL
   - DEFAULT_GIT_REPO_URL
   - MCP_CONNECTORS_LIST
-  - ENVIRONMENTS_LIST
+  - ENVIRONMENT_SELECTION_GUIDANCE
   - NEW_ENVIRONMENT_OBJECT
+  - ESCAPE_MARKDOWN_INLINE_CODE_FN
   - USER_TIMEZONE
   - NOW_LOCAL_TIME
   - NOW_UTC_ISO
-  - IS_GITHUB_REMINDER_ENABLED
+  - NEEDS_GITHUB_ACCESS_REMINDER
 -->
 
 # Cloud scheduled tasks
@@ -104,13 +105,9 @@ Infer which services the agent needs from the user's description (e.g. "check Da
 
 ## Environments
 
-Every scheduled task needs an \`environment_id\` in the job config — it determines where the agent runs. Ask the user which environment to use.
-
-${ENVIRONMENTS_LIST}
-
-Use the \`id\` value as \`job_config.ccr.environment_id\`.
+${ENVIRONMENT_SELECTION_GUIDANCE}
 ${NEW_ENVIRONMENT_OBJECT?`
-Note: a new environment \`${NEW_ENVIRONMENT_OBJECT.name}\` (id: \`${NEW_ENVIRONMENT_OBJECT.environment_id}\`) was just created for the user because they had none. Use this id for \`job_config.ccr.environment_id\` and mention the creation when you confirm the config.
+Note: a new environment (id: \`${ESCAPE_MARKDOWN_INLINE_CODE_FN(NEW_ENVIRONMENT_OBJECT.environment_id)}\`) was just created for the user because they had none. Use this id for \`job_config.ccr.environment_id\` and mention the creation when you confirm the config.
 `:""}
 
 ## API Field Reference
@@ -118,7 +115,7 @@ Note: a new environment \`${NEW_ENVIRONMENT_OBJECT.name}\` (id: \`${NEW_ENVIRONM
 ### Create scheduled task — required fields
 - \`name\` (string) — a descriptive name
 - Exactly ONE of:
-  - \`cron_expression\` (string) — 5-field cron in UTC. Minimum interval is 1 hour.
+  - \`cron_expression\` (string) — 5-field cron, in the time zone of its \`CRON_TZ=<IANA time zone>\` prefix, or in UTC without one. Minimum interval is 1 hour.
   - \`run_once_at\` (string) — RFC3339 UTC timestamp, must be in the future. Fires once, then auto-disables.
 - \`job_config\` (object) — session configuration (see shape above)
 
@@ -137,13 +134,13 @@ All fields optional (partial update): \`name\`, \`cron_expression\`, \`run_once_
 
 ### Cron Expression Examples
 
-The user's timezone is ${USER_TIMEZONE}. Cron expressions and \`run_once_at\` timestamps are always UTC. When the user gives a local time, convert to UTC and confirm: "9am ${USER_TIMEZONE} = Xam UTC, so the cron would be \`0 X * * 1-5\`." For one-time runs the same conversion applies: "run this at 3pm" → \`"run_once_at": "YYYY-MM-DDTHH:00:00Z"\`.
+The user's timezone is ${USER_TIMEZONE}. When the user says a time of day, write the cron in local time: \`CRON_TZ=${USER_TIMEZONE}\`, a space, then the five fields. If they name another place or time zone, use its IANA name (America/New_York, not EST). Do not convert a cron to UTC: a cron without the prefix runs in UTC, so its local time moves when the clocks change. Confirm with them: "9am ${USER_TIMEZONE}, so the cron would be \`CRON_TZ=${USER_TIMEZONE} 0 9 * * 1-5\`." One-time runs are different: \`run_once_at\` is always in UTC — "run this at 3pm" → \`"run_once_at": "YYYY-MM-DDTHH:00:00Z"\` with their 3pm converted to UTC.
 
-- \`0 9 * * 1-5\` — every weekday at 9am UTC
+- \`CRON_TZ=${USER_TIMEZONE} 0 9 * * 1-5\` — every weekday at 9am ${USER_TIMEZONE}
 - \`0 */2 * * *\` — every 2 hours
-- \`0 0 * * *\` — daily at midnight UTC
-- \`30 14 * * 1\` — every Monday at 2:30pm UTC
-- \`0 8 1 * *\` — first of every month at 8am UTC
+- \`CRON_TZ=${USER_TIMEZONE} 0 0 * * *\` — daily at midnight ${USER_TIMEZONE}
+- \`CRON_TZ=${USER_TIMEZONE} 30 14 * * 1\` — every Monday at 2:30pm ${USER_TIMEZONE}
+- \`CRON_TZ=${USER_TIMEZONE} 0 8 1 * *\` — first of every month at 8am ${USER_TIMEZONE}
 
 Minimum interval is 1 hour; \`*/30 * * * *\` will be rejected.
 
@@ -155,13 +152,15 @@ Before computing any \`run_once_at\`, re-check the current time with \`date -u +
 
 When listing scheduled tasks, \`ended_reason: "run_once_fired"\` means a one-shot already ran ("Ran" in the web UI); the user can re-arm it with a new \`run_once_at\`.
 
+When you change a schedule, keep its \`CRON_TZ=\` zone unless the user asks for another.
+
 ## Workflow
 
 ### CREATE a scheduled task
 
 1. Understand the goal — what task, which repo(s)? Remind the user the agent runs in the cloud with no access to their local machine, files, or env vars.
 2. Craft the prompt — the agent starts with zero context, so make it self-contained: specific about what to do and what success looks like, which files/areas to focus on, and which actions to take (open PRs, commit, just analyze).
-${IS_GITHUB_REMINDER_ENABLED?"- If the request needs GitHub repo access (e.g. cloning a repo, opening PRs, reading code), remind them of the GitHub access setup note above and its remedy — otherwise the cloud agent won't be able to access the repo.":""}
+${NEEDS_GITHUB_ACCESS_REMINDER?"- If the request needs GitHub repo access (e.g. cloning a repo, opening PRs, reading code), remind them of the GitHub access setup note above and its remedy — otherwise the cloud agent won't be able to access the repo.":""}
 ${USER_REQUEST?`
 ## User Request
 
