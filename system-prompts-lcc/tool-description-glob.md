@@ -10,4 +10,4 @@ ccVersion: 2.1.215
 -->
 - Fast file pattern matching tool that works with any codebase size
 - Supports glob patterns like "**/*.js" or "src/**/*.ts"
-- Returns matching file paths sorted by modification time
+- Returns matching file paths sorted by modification time, oldest first

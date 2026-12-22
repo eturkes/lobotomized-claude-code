@@ -48,11 +48,30 @@ const finalMessage = await client.beta.messages.toolRunner({
 console.log(finalMessage.content);
 \`\`\`
 
-Zod is optional - \`betaTool()\` from \`@anthropic-ai/sdk/helpers/beta/json-schema\` accepts a raw JSON Schema \`inputSchema\` plus a \`run\` function if you don't want a Zod dependency.
+Zod is optional - \`betaTool()\` from \`@anthropic-ai/sdk/helpers/beta/json-schema\` accepts a raw JSON Schema \`inputSchema\` plus a \`run\` function if you don't want a Zod dependency. If the project uses another Standard Schema library, pass its schema to \`betaStandardSchemaTool()\` from \`@anthropic-ai/sdk/helpers/beta/standard-schema\` (wrap a Valibot schema in \`toStandardJsonSchema()\` from \`@valibot/to-json-schema\`).
+
+If \`run\` throws, the runner sends Claude the error's message as an \`is_error\` result.
+
+### MCP tools with the tool runner
+
+\`mcpTools()\` converts an MCP server's tools and their results, so don't write that bridge by hand. The same module converts prompts (\`mcpMessages\`) and resources (\`mcpResourceToContent\`).
+
+\`\`\`typescript
+import { mcpTools, type MCPClientLike } from "@anthropic-ai/sdk/helpers/beta/mcp";
+
+// mcpClient is a connected Client from @modelcontextprotocol/sdk
+const { tools } = await mcpClient.listTools(); // follow nextCursor if the server pages
+const finalMessage = await client.beta.messages.toolRunner({
+  model: "{{OPUS_ID}}",
+  max_tokens: 16000,
+  tools: mcpTools(tools, mcpClient as MCPClientLike), // the cast is needed to compile
+  messages: [{ role: "user", content: "Use the available tools" }],
+});
+\`\`\`
 
 ### Server tools with the tool runner
 
-The runner's \`tools\` array accepts raw server-tool definitions (\`web_search_20260209\`, \`web_fetch_20260209\`, code execution) alongside runnable tools - pass the literal tool object; server tools run on Anthropic's servers, so there is no \`run\` function.
+The runner's \`tools\` array accepts raw server-tool definitions (\`web_search_20260318\`, \`web_fetch_20260318\`, code execution) alongside runnable tools - pass the literal tool object; server tools run on Anthropic's servers, so there is no \`run\` function.
 
 **\`pause_turn\`:** a long-running server-tool turn can stop with \`stop_reason: "pause_turn"\`. From \`@anthropic-ai/sdk\` 0.121.0 the runner sends a paused turn back by itself so the server continues it. Earlier releases end the loop on a paused turn and return it as the final message, with no error; upgrade, or use the manual loop below, which handles \`pause_turn\` explicitly.
 
@@ -60,9 +79,9 @@ The runner's \`tools\` array accepts raw server-tool definitions (\`web_search_2
 const params = {
   model: "{{OPUS_ID}}",
   max_tokens: 16000,
-  tools: [getWeather, { type: "web_search_20260209", name: "web_search", max_uses: 5 }],
+  tools: [getWeather, { type: "web_search_20260318", name: "web_search", max_uses: 5 }],
   messages: [{ role: "user", content: "Compare this week's forecasts for Paris across two sources" }],
-};
+} satisfies Anthropic.Beta.Messages.BetaToolRunnerParams;
 
 const runner = client.beta.messages.toolRunner(params);
 const finalMessage = await runner.runUntilDone(); // resumes paused turns itself (0.121.0 and later)
@@ -70,11 +89,46 @@ const finalMessage = await runner.runUntilDone(); // resumes paused turns itself
 
 Each resume counts toward \`max_iterations\`, so a capped run can still end paused - check \`finalMessage.stop_reason\` before trusting the result.
 
+### Denying a tool call in the runner
+
+For human approval, use the manual loop below. If you use the runner, it yields each assistant message before it runs that message's tools. To deny a call, push the assistant turn and a \`tool_result\` for every tool call in it: the runner sends those and never calls \`run\`. Pass \`max_iterations\` so a model that keeps retrying can't loop forever.
+
+\`\`\`typescript
+const runner = client.beta.messages.toolRunner({
+  model: "{{OPUS_ID}}",
+  max_tokens: 16000,
+  max_iterations: 10,
+  tools: [sendEmail],
+  messages: [{ role: "user", content: "Email the report to the team" }],
+});
+
+for await (const message of runner) {
+  const calls = message.content.filter(
+    (b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === "tool_use",
+  );
+  if (calls.length === 0 || (await userApproved(calls))) continue; // the runner runs the tools, or the loop ends
+  runner.pushMessages(
+    { role: "assistant", content: message.content },
+    {
+      role: "user",
+      content: calls.map((b) => ({
+        type: "tool_result" as const,
+        tool_use_id: b.id,
+        content: "user declined",
+        is_error: true,
+      })),
+    },
+  );
+}
+\`\`\`
+
 ---
 
 ## Manual Agentic Loop
 
-Prefer the tool runner above to a manual loop. Drop to a manual loop only when you need control the runner does not expose (e.g., a custom transport, request shapes the SDK cannot build, or avoiding a beta dependency - the runner is beta, and it supports per-token streaming via \`stream: true\`). Human-in-the-loop approval does *not* require a manual loop - gate inside the tool's \`run()\` function (return a "user declined" result) or inspect pending \`tool_use\` blocks and call \`setMessagesParams()\` between iterations.
+For human-in-the-loop approval, custom logging or conditional execution, use the manual loop. If you stay on the runner, put the approval check inside the tool's \`run()\` function (return a "user declined" result), or deny the call with \`pushMessages()\` (see Denying a tool call in the runner). For everything else, prefer the tool runner, and drop to a manual loop only when you need control the runner does not expose (e.g., a custom transport, request shapes the SDK cannot build, or avoiding a beta dependency - the runner is beta, and it supports per-token streaming via \`stream: true\`).
+
+Async tools need a manual loop, because the tool runner doesn't support them. Follow \`https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools.md\`, not the loops below.
 
 If you do need a manual loop:
 
@@ -96,6 +150,7 @@ while (true) {
   if (response.stop_reason === "end_turn") break;
 
   // Server-side tool hit iteration limit; append assistant turn and re-send to continue
+  // (once a response has a \`container\`, send its ID on every later request)
   if (response.stop_reason === "pause_turn") {
     messages.push({ role: "assistant", content: response.content });
     continue;
@@ -304,7 +359,7 @@ const response = await client.messages.create({
 
 Version-suffixed \`type\` literals; \`name\` is fixed per interface. Web search and code execution are server-executed; bash and text editor are client-executed (you handle the \`tool_use\` locally - see \`shared/tool-use-concepts.md\`). Pass plain object literals - the \`ToolUnion\` type is satisfied structurally. **The \`name\`/\`type\` pair must match the interface**: mixing \`str_replace_based_edit_tool\` (20250728 name) with \`text_editor_20250124\` (which expects \`str_replace_editor\`) is a TS2322.
 
-**Don't type-annotate as \`Tool[]\`** - \`Tool\` is just the custom-tool variant. Let structural typing infer from the \`tools\` param, or annotate as \`Anthropic.Messages.ToolUnion[]\` if you must:
+**Don't type-annotate as \`Tool[]\`** - \`Tool\` is just the custom-tool variant. Let structural typing infer from the \`tools\` param, or annotate as \`Anthropic.Messages.ToolUnion[]\` if you must. A \`tools\` array hoisted into a \`const\` widens \`type\` and \`name\` to \`string\` and fails to compile (TS2769), so write \`const tools: Anthropic.Messages.ToolUnion[] = [...]\` there:
 
 \`\`\`typescript
 // Good: let inference work - no annotation
@@ -314,13 +369,13 @@ const response = await client.messages.create({
   tools: [
     { type: "text_editor_20250728", name: "str_replace_based_edit_tool" },
     { type: "bash_20250124", name: "bash" },
-    { type: "web_search_20260209", name: "web_search" },
+    { type: "web_search_20260318", name: "web_search" },
     { type: "code_execution_20260120", name: "code_execution" },
   ],
   messages: [{ role: "user", content: "..." }],
 });
 
-// Bad: this is a TS2352 - Tool is the CUSTOM tool variant only
+// Bad: this is a TS2322 - Tool is the CUSTOM tool variant only
 // const tools: Anthropic.Tool[] = [{ type: "text_editor_20250728", ... }]
 \`\`\`
 
@@ -330,8 +385,8 @@ const response = await client.messages.create({
 | \`ToolTextEditor20250429\` | \`str_replace_based_edit_tool\` | \`text_editor_20250429\` |
 | \`ToolTextEditor20250728\` | \`str_replace_based_edit_tool\` | \`text_editor_20250728\` |
 | \`ToolBash20250124\` | \`bash\` | \`bash_20250124\` |
-| \`WebSearchTool20260209\` | \`web_search\` | \`web_search_20260209\` |
-| \`WebFetchTool20260209\` | \`web_fetch\` | \`web_fetch_20260209\` |
+| \`WebSearchTool20260318\` | \`web_search\` | \`web_search_20260318\` |
+| \`WebFetchTool20260318\` | \`web_fetch\` | \`web_fetch_20260318\` |
 | \`CodeExecutionTool20260120\` | \`code_execution\` | \`code_execution_20260120\` |
 
 **Don't mix beta and non-beta types**: if you call \`client.beta.messages.create()\`, the response \`content\` is \`BetaContentBlock[]\` - you cannot pass that to a non-beta \`ContentBlockParam[]\` without narrowing each element.
@@ -379,6 +434,8 @@ Or use a CWD-relative path if the script runs from a known directory: \`readFile
 
 ### Upload Files for Analysis
 
+\`client.files\` needs SDK 0.119.0 or later.
+
 \`\`\`typescript
 import Anthropic, { toFile } from "@anthropic-ai/sdk";
 import { createReadStream } from "fs";
@@ -386,7 +443,7 @@ import { createReadStream } from "fs";
 const client = new Anthropic();
 
 // 1. Upload a file
-const uploaded = await client.beta.files.upload({
+const uploaded = await client.files.upload({
   file: await toFile(createReadStream("sales_data.csv"), undefined, {
     type: "text/csv",
   }),
@@ -429,10 +486,10 @@ for (const block of response.content) {
     if (result.type === "bash_code_execution_result" && result.content) {
       for (const fileRef of result.content) {
         if (fileRef.type === "bash_code_execution_output") {
-          const metadata = await client.beta.files.retrieveMetadata(
+          const metadata = await client.files.retrieveMetadata(
             fileRef.file_id,
           );
-          const downloadResponse = await client.beta.files.download(fileRef.file_id);
+          const downloadResponse = await client.files.download(fileRef.file_id);
           const fileBytes = Buffer.from(await downloadResponse.arrayBuffer());
           const safeName = path.basename(metadata.filename);
           if (!safeName || safeName === "." || safeName === "..") {
@@ -505,24 +562,12 @@ const response = await client.messages.create({
 
 ### SDK Memory Helper
 
-Use \`betaMemoryTool\` with a \`MemoryToolHandlers\` implementation:
+To keep memories in local files, use \`BetaLocalFilesystemMemoryTool\`. It implements all six commands and refuses paths outside its directory. Give each user their own directory.
 
 \`\`\`typescript
-import {
-  betaMemoryTool,
-  type MemoryToolHandlers,
-} from "@anthropic-ai/sdk/helpers/beta/memory";
+import { betaMemoryTool, BetaLocalFilesystemMemoryTool } from "@anthropic-ai/sdk/tools/memory/node";
 
-const handlers: MemoryToolHandlers = {
-  async view(command) { ... },
-  async create(command) { ... },
-  async str_replace(command) { ... },
-  async insert(command) { ... },
-  async delete(command) { ... },
-  async rename(command) { ... },
-};
-
-const memory = betaMemoryTool(handlers);
+const memory = betaMemoryTool(await BetaLocalFilesystemMemoryTool.init("./memory"));
 
 const runner = client.beta.messages.toolRunner({
   model: "{{OPUS_ID}}",
@@ -536,13 +581,13 @@ for await (const message of runner) {
 }
 \`\`\`
 
-For full implementation examples, fetch:
-
-- \`https://github.com/anthropics/anthropic-sdk-typescript/blob/main/examples/tools-helpers-memory.ts\`
+For other storage, such as a database, pass \`betaMemoryTool\` your own \`MemoryToolHandlers\` (both in \`@anthropic-ai/sdk/helpers/beta/memory\`): an object with \`view\`, \`create\`, \`str_replace\`, \`insert\`, \`delete\` and \`rename\` methods.
 
 ---
 
 ## Structured Outputs
+
+\`messages.parse()\` adapts the schema for the API and returns a typed \`parsed_output\`, so don't call \`JSON.parse\` on the reply. Without Zod, set \`format\` to \`jsonSchemaOutputFormat(schema)\` from \`@anthropic-ai/sdk/helpers/json-schema\` (it doesn't validate the reply), or on \`client.beta.messages.parse()\` to \`betaStandardSchemaOutputFormat(schema)\` from \`@anthropic-ai/sdk/helpers/beta/standard-schema\`.
 
 ### JSON Outputs (Zod - Recommended)
 
@@ -619,19 +664,18 @@ const response = await client.messages.create({
 
 ## Agent Skills
 
-Enable an Anthropic-managed skill (e.g., \`pptx\`) via \`container.skills\` + the \`code_execution\` tool on the beta path. Outputs land as files in the response content - download by file ID via the Files API.
+Enable an Anthropic-managed skill (e.g., \`pptx\`) via \`container.skills\` + the \`code_execution\` tool, with no beta header. Outputs land as files in the response content - download by file ID via the Files API.
 
 \`\`\`typescript
-const response = await client.beta.messages.create({
+const response = await client.messages.create({
   model: "{{OPUS_ID}}",
   max_tokens: 16000,
   container: {
     skills: [{ type: "anthropic", skill_id: "pptx", version: "latest" }],
   },
   tools: [{ type: "code_execution_20260521", name: "code_execution" }],
-  betas: ["code-execution-2025-08-25"],
   messages: [{ role: "user", content: "Create a 3-slide deck about X." }],
 });
 // Find the file_id in response.content, then:
-// await client.beta.files.download(fileId)
+// await client.files.download(fileId)
 \`\`\`

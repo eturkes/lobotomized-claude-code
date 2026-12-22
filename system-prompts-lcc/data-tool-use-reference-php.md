@@ -52,6 +52,61 @@ foreach ($runner as $message) {
 }
 \`\`\`
 
+Other request parameters aren't named arguments of \`toolRunner()\`: pass them as \`extraParams: ['system' => '...', 'thinking' => ['type' => 'adaptive']]\`. The PHP runner doesn't stream.
+
+### Denying a tool call in the runner
+
+For human approval, use the manual loop below. If you use the runner, it yields each assistant message before it runs that message's tools. To deny a call, push that message's role and content, then a user message holding one \`tool_result\` per tool call: the runner sends those and never calls \`run\`. Without the \`tool_result\` it runs the tool. Pass each message as its own argument. To replace the whole history instead, call \`setMessagesParams(['messages' => $history])\`; a bare list is a fatal error.
+
+\`\`\`php
+$runner = $client->beta->messages->toolRunner(
+    maxTokens: 16000,
+    messages: [['role' => 'user', 'content' => 'Email the report to the team']],
+    model: '{{OPUS_ID}}',
+    tools: [$sendEmail],
+    maxIterations: 5,  // every request counts, denied turns included
+);
+
+foreach ($runner as $message) {
+    $toolUses = array_values(array_filter($message->content, fn ($block) => $block->type === 'tool_use'));
+    if ($toolUses === [] || userApproved($toolUses)) {
+        continue;  // the runner runs the tools, or the loop ends
+    }
+    $runner->pushMessages(
+        ['role' => 'assistant', 'content' => $message->content],
+        ['role' => 'user', 'content' => array_map(fn ($block) => [
+            'type' => 'tool_result',
+            'toolUseID' => $block->id,
+            'content' => 'user declined',
+            'isError' => true,
+        ], $toolUses)],
+    );
+}
+\`\`\`
+
+### MCP Tools (Beta)
+
+\`BetaMcp\` turns the tools of an MCP server that you connect to yourself, such as a local one, into runner tools, so don't convert schemas or results by hand. It needs \`composer require mcp/sdk\`.
+
+\`\`\`php
+use Anthropic\\Lib\\Tools\\BetaMcp;
+use Mcp\\Client\\Transport\\StdioTransport;
+
+$mcp = \\Mcp\\Client::builder()->build();
+$mcp->connect(new StdioTransport(command: 'mcp-server'));
+
+try {
+    $message = $client->beta->messages->toolRunner(
+        maxTokens: 16000,
+        messages: [['role' => 'user', 'content' => 'Use the available tools']],
+        model: '{{OPUS_ID}}',
+        tools: BetaMcp::tools($mcp->listTools()->tools, $mcp),  // follow nextCursor if the server pages
+    )->runUntilDone();  // the final message
+} finally {
+    $mcp->disconnect();
+}
+\`\`\`
+
 ### Manual Loop
 
 Tools are passed as arrays. **The SDK uses camelCase keys** (\`inputSchema\`, \`toolUseID\`, \`stopReason\`) and auto-maps to the API's snake_case on the wire - since v0.5.0. See [shared tool use concepts](../../shared/tool-use-concepts.md) for the loop pattern.
@@ -157,7 +212,7 @@ $person = $message->parsedOutput();  // Person instance
 echo $person->name;
 \`\`\`
 
-Types are inferred from PHP type hints. Use \`#[Constrained(description: '...')]\` to add descriptions. Nullable properties (\`?string\`) become optional fields.
+Types are inferred from PHP type hints. An array of models also needs \`#[Constrained(itemClass: Person::class)]\` or \`/** @var Person[] */\`. Use \`#[Constrained(description: '...')]\` to add descriptions. Nullable properties (\`?string\`) become optional fields.
 
 ### Raw Schema
 
@@ -228,20 +283,26 @@ $response = $client->beta->messages->create(
 );
 \`\`\`
 
-### Cache diagnostics
+### Cache diagnostics (non-beta)
 
-Pass the previous response's \`id\` on the next request; print the \`diagnostics\` object on the response:
+Send \`diagnostics\` on every request: a null previous ID on the first, the previous response's \`id\` after that. Use \`withPreviousMessageID()\`: \`DiagnosticsParam::with()\` drops a null and sends \`{}\`, and before SDK 1.10.0 a plain array does the same. The result is on \`$r2->diagnostics\`; null there means no divergence was found.
 
 \`\`\`php
-$r2 = $client->beta->messages->create(
+use Anthropic\\Messages\\DiagnosticsParam;
+
+$r1 = $client->messages->create(
     model: '{{OPUS_ID}}', maxTokens: 1024,
-    diagnostics: ['previousMessageId' => $r1->id],
-    betas: ['cache-diagnosis-2026-04-07'],
+    diagnostics: (new DiagnosticsParam)->withPreviousMessageID(null),
+    messages: [...],
+);
+$r2 = $client->messages->create(
+    model: '{{OPUS_ID}}', maxTokens: 1024,
+    diagnostics: (new DiagnosticsParam)->withPreviousMessageID($r1->id),
     messages: [...],
 );
 \`\`\`
 
-**Anthropic-defined tools** (bash, web_search, text_editor, code_execution) are GA and work on both paths. Of these, web_search and code_execution are server-executed; bash and text_editor are client-executed (you handle the \`tool_use\` locally) - \`Anthropic\\Messages\\ToolBash20250124\` / \`WebSearchTool20260209\` / \`ToolTextEditor20250728\` / \`CodeExecutionTool20260120\` for non-beta, \`Anthropic\\Beta\\Messages\\BetaToolBash20250124\` / \`BetaWebSearchTool20260209\` / \`BetaToolTextEditor20250728\` / \`BetaCodeExecutionTool20260120\` for beta. No \`betas:\` header needed for these.
+**Anthropic-defined tools** (bash, web_search, text_editor, code_execution) are GA and work on both paths. Of these, web_search and code_execution are server-executed; bash and text_editor are client-executed (you handle the \`tool_use\` locally) - \`Anthropic\\Messages\\ToolBash20250124\` / \`WebSearchTool20260318\` / \`ToolTextEditor20250728\` / \`CodeExecutionTool20260120\` for non-beta, \`Anthropic\\Beta\\Messages\\BetaToolBash20250124\` / \`BetaWebSearchTool20260318\` / \`BetaToolTextEditor20250728\` / \`BetaCodeExecutionTool20260120\` for beta. No \`betas:\` header needed for these.
 
 ### Tool search (non-beta, server-side)
 

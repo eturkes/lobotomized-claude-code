@@ -61,7 +61,7 @@ To run tool execution in **your own infrastructure** instead of Anthropic's, set
 | Operation        | Method   | Path                                       | Notes |
 | ---------------- | -------- | ------------------------------------------ | ----- |
 | Create           | \`POST\`   | \`/v1/environments\`                         | |
-| List             | \`GET\`    | \`/v1/environments\`                         | Paginated (\`limit\`, \`after_id\`, \`before_id\`) |
+| List             | \`GET\`    | \`/v1/environments\`                         | Paginated (\`limit\`, \`page\`) |
 | Get              | \`GET\`    | \`/v1/environments/{id}\`                    | |
 | Update           | \`POST\`   | \`/v1/environments/{id}\`                    | Changes apply only to **new** containers; existing sessions keep their original config |
 | Delete           | \`DELETE\` | \`/v1/environments/{id}\`                    | Returns 204. |
@@ -107,6 +107,7 @@ for await (const f of client.beta.files.list({
   scope_id: session.id,
   betas: ["managed-agents-2026-04-01"],
 })) {
+  if (!f.downloadable) continue; // the list also holds the files you mounted
   console.log(f.filename, f.size_bytes);
   const resp = await client.beta.files.download(f.id);
   const text = await resp.text();

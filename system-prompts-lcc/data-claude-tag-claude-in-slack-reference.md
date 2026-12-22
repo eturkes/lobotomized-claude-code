@@ -23,7 +23,7 @@ Key properties:
 
 ## Availability and what it replaces
 
-- Claude Tag launched in beta for Claude **Enterprise** and **Team** plans.
+- Claude Tag in Slack is available on Claude **Enterprise** and **Team** plans.
 - It **replaces the earlier "Claude in Slack" / "Claude Code in Slack" app**, which routed each user's \`@Claude\` mentions to sessions under that user's own Claude account. Workspaces using the earlier app migrate to the organization-managed model - see the migration guide linked from the docs below.
 - If the user's training-data mental model is "each person connects their own Claude account and their own repos in the Slack App Home", that describes the earlier app, not Claude Tag. Verify against the docs before repeating it.
 

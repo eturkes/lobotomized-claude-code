@@ -20,11 +20,11 @@ Types are organized by namespace. Locate a type via this table before fetching S
 | \`Anthropic.Models.Messages\` | non-beta request/response types - \`MessageCreateParams\`, \`Model\`, \`UserMessageParam\`, \`AssistantMessageParam\`, \`ContentBlock\`, \`TextBlock\`, \`ToolUseBlock\`, \`ToolResultBlockParam\`, \`Speed\`, \`Tool*\` (tool definition classes) |
 | \`Anthropic.Models.Beta.Messages\` | beta-endpoint equivalents - \`MessageCreateParams\`, \`BetaMessage\`, \`BetaTool*\`, \`Speed\`, \`BetaRequestMcpServerUrlDefinition\`, context-editing/compaction configs |
 | \`Anthropic.Models.Beta\` | shared beta constants |
-| \`Anthropic.Models.Beta.Files\` | Files API types |
+| \`Anthropic.Models.Files\` | Files API types (\`client.Files\`) |
 | \`Anthropic.Models.Messages.Batches\` | Batch API types |
 | \`Anthropic.Helpers.Beta\` | \`BetaToolRunner\`, beta helper utilities |
 | \`Anthropic.Exceptions\` | \`AnthropicApiException\`, \`AnthropicRateLimitException\`, \`Anthropic5xxException\`, etc. - see \`shared/error-codes.md\` |
-| \`Anthropic.Bedrock\` / \`Anthropic.Vertex\` / \`Anthropic.Foundry\` / \`Anthropic.Aws\` | platform clients (separate NuGet packages): \`AnthropicBedrockMantleClient\`, \`AnthropicFoundryClient\`, \`AnthropicAwsClient\` |
+| \`Anthropic.Bedrock\` / \`Anthropic.Vertex\` / \`Anthropic.Foundry\` / \`Anthropic.Aws\` | platform clients (separate NuGet packages): \`AnthropicBedrockMantleClient\`, \`AnthropicVertexClient\`, \`AnthropicFoundryClient\`, \`AnthropicAwsClient\` |
 
 \`client.Messages.*\` uses non-beta types; \`client.Beta.Messages.*\` uses the \`Anthropic.Models.Beta.Messages\` types. Both namespaces define a \`MessageCreateParams\` - pick the one matching the client path you call.
 
@@ -34,16 +34,17 @@ Endpoint column tells you whether to use \`client.Messages.*\` or \`client.Beta.
 
 | Feature | Endpoint | Key C# types (namespace per table above) |
 |---|---|---|
-| User profiles | beta | \`client.Beta.UserProfiles.Create(...)\` / \`.Retrieve(id)\` / \`.List()\`. Pass the returned profile id on the beta messages call. Requires a beta header - check the SDK's beta-headers reference for the current flag. |
-| Agent Skills | beta | \`BetaContainerParams\` (with \`Skills = [new BetaSkillParams { ... }]\`), \`BetaCodeExecutionTool20250825\`. \`Betas = ["code-execution-2025-08-25"]\` (Skills is out of beta - no \`skills-2025-10-02\`). Download the output via \`client.Beta.Files.Download(fileId)\`. |
-| Advisor tool | beta | \`BetaAdvisorTool20260301\` - may not be in all SDK releases yet |
-| Cache diagnostics | beta | \`Diagnostics = new() { PreviousMessageID = ... }\`, \`BetaCacheControlEphemeral\`, \`BetaContentBlockParam\` |
-| Context editing | beta | \`ContextManagement = new BetaContextManagementConfig { Edits = [new BetaClearToolUses20250919Edit()] }\`. \`Betas = ["context-management-2025-06-27"]\` (not \`compact-2026-01-12\` - that's for \`BetaCompact20260112Edit\`). |
+| User profiles | non-beta | \`client.UserProfiles.Create(...)\` / \`.Retrieve(id)\` / \`.List()\`. Pass the returned profile id as \`UserProfileID\` on \`MessageCreateParams\`. |
+| Agent Skills | non-beta | \`ContainerParams\` (with \`Skills = [new SkillParams { ... }]\`), \`CodeExecutionTool20260521\`. Download the output via \`client.Files.Download(fileId)\`, then \`ReadAsStream()\` on the response (see \`files-api.md\`). |
+| Advisor tool | beta | \`BetaAdvisorTool20260301\` |
+| Cache diagnostics | non-beta | \`Diagnostics = new() { PreviousMessageID = ... }\`, \`CacheControlEphemeral\`, \`ContentBlockParam\` |
+| Context editing | beta | \`ContextManagement = new BetaContextManagementConfig { Edits = [new BetaClearToolUses20250919Edit { Trigger = new BetaInputTokensTrigger(30000), Keep = new BetaToolUsesKeep(3), ClearAtLeast = new BetaInputTokensClearAtLeast(5000) }] }\` (the three settings are optional). \`Betas = ["context-management-2025-06-27"]\` (not \`compact-2026-01-12\` - that's for \`BetaCompact20260112Edit\`). |
 | Memory tool | non-beta | \`Tools = [new ToolUnion(new MemoryTool20250818())]\` |
-| Programmatic tool calling | non-beta | \`CodeExecutionTool20260120\`, \`ToolResultBlockParam\`, \`ContentBlockParam\` |
+| Programmatic tool calling | non-beta | \`CodeExecutionTool20260120\`, \`ToolResultBlockParam\`, \`ContentBlockParam\`. Continuing a paused call: \`tool-use.md\`. |
+| Vision, citations, search results, mid-conversation system messages, request and response headers | non-beta | types in the SDK repository (\`shared/live-sources.md\`) |
 | Task budgets | beta | \`BetaOutputConfig\` with \`TaskBudget = new BetaTokenTaskBudget { ... }\` |
 | Tool search | non-beta | \`new ToolUnion(new ToolSearchToolRegex20251119 { Type = ToolSearchToolRegex20251119Type.ToolSearchToolRegex20251119 })\` - \`Type\` must be set explicitly. |
-| Web search | non-beta | \`new ToolUnion(new WebSearchTool20260209())\` - a variant with dynamic filtering ({{FABLE_NAME}} / {{MYTHOS_NAME}} + {{PREV_FABLE_NAME}} / {{PREV_MYTHOS_NAME}} + {{OPUS_NAME}} + {{PREV_OPUS_NAME}} + Opus 4.8/4.7/4.6 + {{SONNET_NAME}} + {{PREV_SONNET_NAME}} + Sonnet 4.6). For older models or Vertex, use \`WebSearchTool20250305()\` |
+| Web search | non-beta | \`new ToolUnion(new WebSearchTool20260318())\` - a variant with dynamic filtering (Claude 4.6 and later models, Fable and Mythos included). For older models, Vertex, or Foundry deployments hosted on Azure, use \`WebSearchTool20250305()\` |
 
 ### Discovering type and member names
 
@@ -55,7 +56,7 @@ For a type or member not in the tables above, \`strings ~/.nuget/packages/anthro
 
 **Write a plain \`Program.cs\` body** - \`using\` statements followed by top-level statements, as below. Do **not** add a \`#!/usr/bin/env dotnet\` shebang or \`#:package Anthropic@*\` directive: those are .NET file-based-app syntax and fail with \`CS1024: Preprocessor directive expected\` when the file is compiled via an existing \`.csproj\`. The standard project setup (per the [C# quickstart](https://platform.claude.com/docs/en/get-started): \`dotnet new console\` -> \`dotnet add package Anthropic\` -> edit \`Program.cs\` -> \`dotnet run\`) provides the \`.csproj\` and package reference.
 
-Start from this - it compiles as-is. Fill in the feature-specific fields.
+Start from this - it compiles as-is. Fill in the feature-specific fields. These pages assume \`ImplicitUsings\`, which \`dotnet new console\` turns on. If the \`.csproj\` has no \`<ImplicitUsings>enable</ImplicitUsings>\` line, add the \`using System...;\` lines the code needs (\`System.Linq\`, \`System.Collections.Generic\`, \`System.Threading.Tasks\`, \`System.IO\`).
 
 \`\`\`csharp
 using System;
@@ -100,7 +101,7 @@ If a type name the feature needs isn't in this file, write it following the nami
 ### Common C# compile errors
 
 - **CS8803 (top-level statements must precede type declarations):** put any \`record\`/\`class\`/\`struct\` definitions **after** the last top-level statement, at the end of the file. A record defined above \`var client = new AnthropicClient()\` will not compile.
-- **\`await foreach\` on a \`Task<...Page>\`:** \`client.Models.List()\` returns a \`Task<ModelListPage>\`, which is not directly async-enumerable. Await it first, then iterate: \`var page = await client.Models.List(); foreach (var m in page.Items) {...}\`. For auto-pagination, check whether the page type exposes \`AutoPagingEachAsync()\` or similar before reaching for \`await foreach\`.
+- **\`await foreach\` on a \`Task<...Page>\`:** \`client.Models.List()\` returns a \`Task<ModelListPage>\`, which is not directly async-enumerable. Await it first, then iterate: \`var page = await client.Models.List(); foreach (var m in page.Items) {...}\`. \`Items\` holds one page; for every page, \`await foreach (var m in page.Paginate()) {...}\`.
 
 ## Installation
 
@@ -203,9 +204,10 @@ using NonBeta = Anthropic.Models.Messages;  // only if you also need non-beta ty
 \`\`\`
 
 
-\`BetaMessage.Content\` is \`IReadOnlyList<BetaContentBlock>\` - a 15-variant discriminated union. Narrow with \`TryPick*\`. **Response \`BetaContentBlock\` is NOT assignable to param \`BetaContentBlockParam\`** - there's no \`.ToParam()\` in C#. Round-trip by converting each block:
+\`BetaMessage.Content\` is \`IReadOnlyList<BetaContentBlock>\` - an 18-variant discriminated union. Narrow with \`TryPick*\`. **Response \`BetaContentBlock\` is NOT assignable to param \`BetaContentBlockParam\`** - there's no \`.ToParam()\` in C#. Send the reply back by wrapping each block's JSON, which keeps thinking and compaction blocks intact:
 
 \`\`\`csharp
+using System.Linq;
 using Anthropic.Models.Beta.Messages;
 
 var betaParams = new MessageCreateParams   // no Beta prefix - see unprefixed list above
@@ -237,20 +239,10 @@ if (resp.ContextManagement is { } ctx)
         Console.WriteLine($"cleared {edit.ClearedInputTokens} tokens");
 }
 
-// ROUND-TRIP: BetaAssistantMessageParam.Content is BetaMessageContentParam (a string|list
-// union). It implicit-converts from List<BetaContentBlockParam>, NOT from the
-// response's IReadOnlyList<BetaContentBlock>. Convert each block:
-List<BetaContentBlockParam> paramBlocks = [];
-foreach (var b in resp.Content)
-{
-    if (b.TryPickText(out var t)) paramBlocks.Add(new BetaTextBlockParam { Text = t.Text });
-    else if (b.TryPickCompaction(out var c)) paramBlocks.Add(new BetaCompactionBlockParam { Content = c.Content });
-    // ... other variants as needed
-}
-messages.Add(new BetaAssistantMessageParam { Content = paramBlocks });
+messages.Add(new BetaAssistantMessageParam { Content = resp.Content.Select(b => new BetaContentBlockParam(b.Json)).ToList() });
 \`\`\`
 
-All 15 \`BetaContentBlock.TryPick*\` variants: \`Text\`, \`Thinking\`, \`RedactedThinking\`, \`ToolUse\`, \`ServerToolUse\`, \`WebSearchToolResult\`, \`WebFetchToolResult\`, \`CodeExecutionToolResult\`, \`BashCodeExecutionToolResult\`, \`TextEditorCodeExecutionToolResult\`, \`ToolSearchToolResult\`, \`McpToolUse\`, \`McpToolResult\`, \`ContainerUpload\`, \`Compaction\`.
+All 18 \`BetaContentBlock.TryPick*\` variants: \`Text\`, \`Thinking\`, \`RedactedThinking\`, \`ToolUse\`, \`ServerToolUse\`, \`WebSearchToolResult\`, \`WebFetchToolResult\`, \`AdvisorToolResult\`, \`CodeExecutionToolResult\`, \`BashCodeExecutionToolResult\`, \`TextEditorCodeExecutionToolResult\`, \`ToolSearchToolResult\`, \`McpToolUse\`, \`McpToolResult\`, \`McpToolListing\`, \`ContainerUpload\`, \`Compaction\`, \`Fallback\`.
 
 **\`BetaToolUseBlock.Input\` is \`IReadOnlyDictionary<string, JsonElement>\`** - index by key then call the \`JsonElement\` extractor:
 
@@ -311,7 +303,7 @@ long tokens = result.InputTokens;
 
 ## PDF / Document Input
 
-\`DocumentBlockParam\` takes a \`DocumentBlockParamSource\` union: \`Base64PdfSource\` / \`UrlPdfSource\` / \`PlainTextSource\` / \`ContentBlockSource\`. \`Base64PdfSource\` auto-sets \`MediaType = "application/pdf"\` and \`Type = "base64"\`.
+\`DocumentBlockParam\` takes a \`DocumentBlockParamSource\` union: \`Base64PdfSource\` / \`UrlPdfSource\` / \`PlainTextSource\` / \`ContentBlockSource\` / \`FileDocumentSource\`. \`Base64PdfSource\` auto-sets \`MediaType = "application/pdf"\` and \`Type = "base64"\`.
 
 \`\`\`csharp
 new UserMessageParam {
@@ -338,7 +330,7 @@ var response = await client.Messages.Create(new MessageCreateParams {
 
 \`\`\`csharp
 var page = await client.Models.List();
-foreach (var m in page.Items) { Console.WriteLine(m.ID); }
+await foreach (var m in page.Paginate()) { Console.WriteLine(m.ID); }
 var one = await client.Models.Retrieve("{{OPUS_ID}}");
 \`\`\`
 
@@ -355,12 +347,12 @@ When \`StopReason\` is \`"refusal"\`, the response includes structured \`StopDet
 \`\`\`csharp
 if (response.StopReason == "refusal" && response.StopDetails is { } details)
 {
-    Console.WriteLine($"Category: {details.Category}");
+    Console.WriteLine($"Category: {details.Category?.Raw()}");
     Console.WriteLine($"Explanation: {details.Explanation}");
 }
 \`\`\`
 
-**Refusal fallbacks ({{FABLE_NAME}}) - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. In \`{{FABLE_ID}}\` code, include \`Fallbacks = new([new("claude-opus-4-8")])\` plus the \`AnthropicBeta.ServerSideFallback2026_07_01\` beta (namespace \`Anthropic.Models.Beta\`) on the beta messages call by default - a policy decline is re-served by the fallback model inside the same call. Not available on Amazon Bedrock, Vertex AI, or Microsoft Foundry - use the client-side handler there: \`new AnthropicClient { Handlers = [new BetaRefusalFallbackHandler { Fallbacks = [new("claude-opus-4-8")] }] }\` (namespace \`Anthropic.Helpers\`), with per-conversation state via \`BetaFallbackState.Create()\` scoped with \`using (fallbackState.Use()) { ... }\`. Full semantics (billing, sticky routing, streaming) and a runnable example: \`shared/model-migration.md\` -> Migrating to {{PREV_FABLE_NAME}} -> \`refusal\` stop reason, and the C# SDK repo's \`examples/\` (fetch it from \`shared/live-sources.md\`).
+**Refusal fallbacks - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. In \`{{FABLE_ID}}\`, \`{{PREV_FABLE_ID}}\`, \`{{OPUS_ID}}\`, \`{{PREV_OPUS_ID}}\`, and \`{{SONNET_ID}}\` code, include \`Fallbacks = new Default()\` (the API's \`"default"\` form) plus \`Betas = ["server-side-fallback-2026-07-01"]\` on the beta messages call by default - a decline in a category that has a recommended fallback is re-served by that model inside the same call; in other categories the refusal stands. The array form takes the same beta: \`Fallbacks = new([new("claude-opus-4-8")])\` (a bare \`[...]\` doesn't compile on the request); for \`{{SONNET_ID}}\` it may name only \`claude-sonnet-5\`. Both forms are documented only for the Claude API and Claude Models on Google Cloud (Anthropic managed). Elsewhere, set \`Handlers\` on the platform's client (shown here on \`AnthropicClient\`): \`new AnthropicClient { Handlers = [new BetaRefusalFallbackHandler { Fallbacks = [new("claude-opus-4-8")] }] }\` (namespace \`Anthropic.Helpers\`), with per-conversation state via \`BetaFallbackState.Create()\` scoped with \`using (fallbackState.Use()) { ... }\`. A \`{{SONNET_ID}}\` request that sends \`between_tools\` can't use the handler: see \`shared/model-migration.md\` -> Migrating to {{SONNET_NAME}} -> Safeguards and fallback. Full semantics (billing, sticky routing, streaming) and a runnable example: \`shared/model-migration.md\` -> Migrating to {{PREV_FABLE_NAME}} -> \`refusal\` stop reason, and the C# SDK repo's \`examples/\` (fetch it from \`shared/live-sources.md\`).
 
 ---
 

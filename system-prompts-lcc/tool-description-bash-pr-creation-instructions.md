@@ -54,6 +54,6 @@ Important:
 - Return the PR URL when you're done
 
 # Other common operations
-- View comments on a Github PR: gh api repos/foo/bar/pulls/123/comments${NULL_VALUE?`
+- View review comments on a Github PR: gh api repos/foo/bar/pulls/123/comments${NULL_VALUE?`
 
 ${NULL_VALUE}`:""}

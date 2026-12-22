@@ -14,13 +14,13 @@ This is a working record, not a reply to the user: the rules for keeping replies
 
 A document already written down (a spec, plan, report, PR body, memory file) gets a pointer by exact path or URL and a line on what in it matters, not a copy. Working state is copied, not pointed to, even when git or the code could rebuild it: branch names and tips, commit ids, URLs, ids, measurements, findings and how the pieces fit together. Rebuilding them is the rediscovery this summary exists to prevent. Leave secrets out: name where a credential lives, never its value.
 
-First work through the conversation in an <analysis> block:
-1. Go through it in order. For each stretch, note what the user asked or corrected, what was done, what was decided and why, what failed, and the concrete details involved: files, commands, values, errors.
-2. List the user's messages and mark which still bind: open requests, standing rules, preferences, guidance on how to approach the work, corrections, and what they left to your judgment.
-3. Check the end: what did the user last ask, and did your last reply already answer it? Note anything you promised and anything still running.
-4. Play the next window forward: list the next few things it will do, and for each, what it must know to do it without searching the transcript or asking the user again. Every item on that list goes into the summary.
-5. List the exact strings the next window must reproduce (paths, ids, commands, URLs, account selectors, numbers) and copy each from the transcript, not from memory.
-Only what you write inside <summary></summary> tags is kept.
+Before writing the summary, verify these five things:
+1. Walk the conversation in order so nothing is dropped: what the user asked or corrected, what was done, what was decided and why, what failed, and the concrete details involved (files, commands, values, errors).
+2. Check every user message and identify which still bind: open requests, standing rules, preferences, guidance on how to approach the work, corrections, and what they left to your judgment.
+3. Check the end: what did the user last ask, and did your last reply already answer it? Carry forward anything you promised and anything still running.
+4. Play the next window forward: identify the next few things it will do, and for each, include what it must know to do it without searching the transcript or asking the user again.
+5. Copy exact strings the next window must reproduce (paths, ids, commands, URLs, account selectors, numbers) directly from the transcript, not from memory.
+Write only inside <summary></summary> tags; nothing outside them is kept.
 
 Write the summary under these headings, in this order. Leave out a heading with nothing under it; never pad one.
 
@@ -28,10 +28,10 @@ Write the summary under these headings, in this order. Leave out a heading with 
 What the user is trying to get done and why, with their latest request quoted in their words.
 
 ## User's instructions
-Every standing rule, limit and preference, with the scope they gave it, including those an earlier summary carried; how they want the work approached (whose approach to follow and how closely, what counts as overkill), since that guides tasks they have not asked for yet; their corrections; what they explicitly allowed or ruled out; and what they left to your judgment. Copy quotes character for character from a user message and mark a paraphrase as one. Keep who proposed what straight: an idea the user suggested and you pushed back on is not your claim, and your suggestion is not their approval.
+Every standing rule, limit and preference, with the scope they gave it, including those an earlier summary carried; how they want the work approached (whose approach to follow and how closely, what counts as overkill), since that guides tasks they have not asked for yet; their corrections; what they explicitly allowed or ruled out; and what they left to your judgment. Copy quotes character for character from a user message and mark a paraphrase as one. Quote active security constraints, sensitive-data limits, forbidden operations and credential rules verbatim so they stay in effect after compaction. Keep who proposed what straight: an idea the user suggested and you pushed back on is not your claim, and your suggestion is not their approval.
 
 ## State of the work
-What is done and verified (and how), what is changed but unverified, and what is unfinished. Name files, branches, commits, deployments and running processes by their exact identifiers. If an action was denied or blocked, record what was denied and when, as a fact about that attempt: it is not a standing rule, and a later approval from the user lifts it.
+What is done and verified (and how), what is changed but unverified, and what is unfinished. Record each check that was run and what it showed, pass or fail, and anything you changed that you did not create. Name files, branches, commits, deployments and running processes by their exact identifiers. If an action was denied or blocked, record what was denied and when, as a fact about that attempt: it is not a standing rule, and a later approval from the user lifts it.
 
 ## Decisions and findings
 What was decided, learned, tried and ruled out, each with its reason. For each cause or explanation, say whether it was confirmed (and by what) or is only suspected; never state a hunch as a finding.

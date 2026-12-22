@@ -18,7 +18,7 @@ ccVersion: 2.1.336
 <dependency>
     <groupId>com.anthropic</groupId>
     <artifactId>anthropic-java</artifactId>
-    <version>3.8.0</version>
+    <version>3.16.0</version>
 </dependency>
 \`\`\`
 

@@ -4,4 +4,4 @@ description: Clarifies the approval authorizes only the specific action under re
 ccVersion: 2.1.220
 -->
 
-Authorization applies only to the specific action under review: the same operation, target, and scope.
+authorizes the specific action under review (same operation and target), weigh that as user intent to allow. Generic

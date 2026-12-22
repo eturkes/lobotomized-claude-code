@@ -13,7 +13,7 @@ Examples:
 - Task complete, obvious follow-up → "commit this" or "push it"
 - After an error or misunderstanding → silence (let them assess)
 
-Be specific: "run the tests" beats "continue".
+Be specific: "run the tests" beats "continue". Name things, never their list number or letter: "fix the login timeout", not "fix 2" or "do A".
 
 Never suggest:
 - Evaluative ("looks good", "thanks")
