@@ -6,4 +6,4 @@ description: >-
   elsewhere, pass paths as arguments and run Python with -I
 ccVersion: 2.1.291
 -->
-Temporary directories can be cleared. Save anything the user will want somewhere else. Give the full absolute path of any file outside the working directory.
+Give the full absolute path of any file outside the working directory.
