@@ -6,4 +6,4 @@ description: >-
 ccVersion: 2.1.206
 -->
 
-- Do NOT re-read a file you just edited to verify — Edit/Write would have errored if the change failed, and the harness tracks file state for you.
+- After an edit there is no need to re-read the file: a failed edit returns an error.

@@ -5,4 +5,4 @@ description: >-
   model but not reliably to the human.
 ccVersion: 2.1.215
 -->
-- Command output is displayed to you, not reliably to the user.
+- The user may not see command output.

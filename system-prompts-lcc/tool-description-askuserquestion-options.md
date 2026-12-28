@@ -5,4 +5,4 @@ description: >-
   no 'Other'
 ccVersion: 2.1.178
 -->
-The available choices for this question. Must have 2-4 options. Each option should be a distinct, mutually exclusive choice (unless multiSelect is enabled). There should be no 'Other' option, that will be provided automatically.
+2-4 distinct choices. "Other" is added automatically.

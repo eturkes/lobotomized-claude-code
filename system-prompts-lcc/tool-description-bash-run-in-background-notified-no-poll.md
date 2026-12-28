@@ -5,4 +5,4 @@ description: >-
   output.
 ccVersion: 2.1.300
 -->
- You will be notified when it exits — do not poll its output file while waiting.
+ Do not poll its output file.

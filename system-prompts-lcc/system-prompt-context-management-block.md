@@ -10,4 +10,5 @@ nuked: >-
   inline-context-management.md, which owns the concise nonrewrite compaction
   guidance.
 -->
-
+# Context management
+Claude Code compacts long conversations automatically, so running out of context won't end the task. Work at full scope: don't cut it short, hand it off or suggest a new session because the conversation is long.

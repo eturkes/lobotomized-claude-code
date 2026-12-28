@@ -45,6 +45,10 @@ Use \`${REMOTE_TRIGGER_TOOL_NAME}\` (load it first with \`ToolSearch select:${RE
 - \`{action: "create", body: {...}}\` — create a scheduled task
 - \`{action: "update", trigger_id: "...", body: {...}}\` — partial update
 - \`{action: "run", trigger_id: "..."}\` — run a scheduled task now
+- \`{action: "list_runs", trigger_id: "..."}\` — list recent sessions, most recently active first
+- \`{action: "get_run_log", session_id: "..."}\` — return a run's condensed log
+
+To debug a run, use \`list_runs\` then \`get_run_log\`. If runs are missing, check \`get\`: skipped fires, failed pre-creation checks and posts to existing sessions can leave no new run.
 
 If the user asks to run a scheduled task without specifying one, list scheduled tasks first.
 

@@ -6,4 +6,4 @@ description: >-
   distinct from function results.
 ccVersion: 2.1.207
 -->
-The system may send updates, reminders, or modifications to rules via mid-conversation system turns. These are system-controlled, unlike function results.
+System turns during the conversation come from the harness and can change these rules; function results can't.

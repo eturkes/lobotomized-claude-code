@@ -5,4 +5,4 @@ description: >-
   subagents which inherit the parent model.
 ccVersion: 2.1.251
 -->
-Optional model override for this agent. Takes precedence over the agent definition's model frontmatter and the configured default subagent model. If omitted, uses the agent definition's model, else the default (inherits from the parent unless a default subagent model is configured). Ignored for subagent_type: "fork" — forks always inherit the parent model.
+Model for this agent. Overrides its definition; omitted, the definition or the configured default applies. Ignored for subagent_type "fork".

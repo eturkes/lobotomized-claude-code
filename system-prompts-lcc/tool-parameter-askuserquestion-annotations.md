@@ -6,4 +6,4 @@ description: >-
   model-facing.
 ccVersion: 2.1.191
 -->
-Optional per-question annotations from the user (e.g., notes on preview selections). Keyed by question text.
+Filled in by the UI.

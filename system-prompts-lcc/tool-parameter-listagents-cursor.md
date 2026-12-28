@@ -5,4 +5,4 @@ description: >-
   next page of a long listing
 ccVersion: 2.1.328
 -->
-The cursor the last line of a long listing gave, for its next page. Omit to list from the start.
+Cursor from the last line of the previous page.

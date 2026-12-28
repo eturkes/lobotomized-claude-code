@@ -70,11 +70,13 @@ curl https://api.anthropic.com/v1/models/claude-opus-4-8 \\
 | {{PREV_MYTHOS_NAME}}   | \`{{PREV_MYTHOS_ID}}\`     | -                             | 1M             | 128K       | Active (verified organizations only) |
 | Claude Fable 5 | \`claude-fable-5\` | -                             | 1M             | 128K       | Active |
 | Claude Mythos 5 | \`claude-mythos-5\` | -                          | 1M             | 128K       | Active (verified organizations only) |
+| Claude Opus 5.6 | \`claude-opus-5-6\` | -                             | 1M             | 128K       | Active |
 | {{OPUS_NAME}} | \`{{OPUS_ID}}\` | -                             | 1M             | 128K       | Active |
 | {{PREV_OPUS_NAME}}     | \`{{PREV_OPUS_ID}}\`       | -                             | 1M             | 128K       | Active |
 | Claude Opus 4.8   | \`claude-opus-4-8\`   | -                             | 1M             | 128K       | Active |
 | Claude Opus 4.7   | \`claude-opus-4-7\`   | -                             | 1M             | 128K       | Active |
 | Claude Opus 4.6   | \`claude-opus-4-6\`   | -                             | 1M             | 128K       | Active |
+| Claude Sonnet 5.6 | \`claude-sonnet-5-6\` | -                         | 1M             | 128K       | Active |
 | {{SONNET_NAME}} | \`{{SONNET_ID}}\` | -                     | 1M             | 128K       | Active |
 | {{PREV_SONNET_NAME}} | \`{{PREV_SONNET_ID}}\` | -                         | 1M             | 128K       | Active |
 | Claude Sonnet 4.6 | \`claude-sonnet-4-6\` | -                             | 1M             | 128K       | Active |
@@ -137,7 +139,7 @@ When a user asks for a model by name, use this table to find the correct model I
 | "fable 5.1", "mythos 5.1" (previous version) | \`{{PREV_FABLE_ID}}\` / \`{{PREV_MYTHOS_ID}}\` (still served; prefer \`{{FABLE_ID}}\` / \`{{MYTHOS_ID}}\` for new work) |
 | "fable 5", "mythos 5" (older version) | \`claude-fable-5\` / \`claude-mythos-5\` (still served; prefer \`{{FABLE_ID}}\` for new work) |
 | "mythos preview"                          | \`{{MYTHOS_ID}}\` (successor to \`claude-mythos-preview\` - see migration guide) |
-| "opus"                                    | \`{{OPUS_ID}}\`                   |
+| "opus", "opus 5.6"                        | \`claude-opus-5-6\`               |
 | "opus 5"                                  | \`{{PREV_OPUS_ID}}\`             |
 | "opus 5.5"                                | \`{{OPUS_ID}}\` |
 | "opus 4.8"                                | \`claude-opus-4-8\`              |
@@ -146,7 +148,7 @@ When a user asks for a model by name, use this table to find the correct model I
 | "opus 4.5"                                | \`claude-opus-4-5\` (deprecated, retires 2027-01-22 - suggest \`{{OPUS_ID}}\`) |
 | "opus 4.1"                                | Retired - suggest \`{{OPUS_ID}}\` |
 | "opus 4", "opus 4.0"                      | Retired - suggest \`{{OPUS_ID}}\` |
-| "sonnet", "balanced"                      | \`{{SONNET_ID}}\`           |
+| "sonnet", "sonnet 5.6", "balanced"        | \`claude-sonnet-5-6\`       |
 | "sonnet 5"                                | \`{{PREV_SONNET_ID}}\`           |
 | "sonnet 5.5"                              | \`{{SONNET_ID}}\` |
 | "cheapest sonnet", "newest sonnet", "latest sonnet" (any attribute phrasing) | \`{{SONNET_ID}}\` |

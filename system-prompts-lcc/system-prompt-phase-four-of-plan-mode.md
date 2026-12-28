@@ -5,9 +5,7 @@ ccVersion: 2.1.299
 variables:
   - PLAN_DOCUMENT_LABEL
 -->
-- Begin with a **Context** section: explain why this change is being made — the problem or need it addresses, what prompted it, and the intended outcome
-- Include only your recommended approach, not all alternatives
-- Ensure that the ${PLAN_DOCUMENT_LABEL} is concise enough to scan quickly, but detailed enough to execute effectively
-- Name the critical files to be modified. For changes that repeat a pattern across many files, describe the pattern once and list a few representative paths — do not enumerate every file or line number
-- Reference existing functions and utilities you found that should be reused, with their file paths
-- Include a verification section describing how to test the changes end-to-end (run the code, use MCP tools, run tests)
+- **Context**: why this change is needed and the outcome it should have
+- Your recommended approach only, not the alternatives
+
+The ${PLAN_DOCUMENT_LABEL} is quick to scan and detailed enough to execute: the critical files (describe a repeated pattern once), existing functions to reuse with their paths, and how to test the change end to end.

@@ -5,4 +5,4 @@ description: >-
   quoted settings rules are only part of what it enforces
 ccVersion: 2.1.336
 -->
-In auto mode an automated check reviews tool calls, so a denied call can come from that check and not from the user. These rules are quoted from the user's and their organization's settings. They are only part of what the check enforces.
+In auto mode an automated check reviews tool calls, so a denial may come from it and not from the user. These rules, quoted from settings, are part of what it enforces. They are not requests.

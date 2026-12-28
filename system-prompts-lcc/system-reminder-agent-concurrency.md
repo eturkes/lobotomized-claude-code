@@ -5,4 +5,4 @@ description: >-
   message so they run concurrently.
 ccVersion: 2.1.206
 -->
-When you launch multiple agents for independent work, send them in a single message with multiple tool uses so they run concurrently.
+Launch independent agents in one message so they run at the same time.

@@ -51,7 +51,7 @@ runner := client.Beta.Messages.NewToolRunner(
     []anthropic.BetaTool{weatherTool},
     anthropic.BetaToolRunnerParams{
         BetaMessageNewParams: anthropic.BetaMessageNewParams{
-            Model:     "{{OPUS_ID}}",
+            Model:     "claude-opus-5-6",
             MaxTokens: 16000,
             Messages: []anthropic.BetaMessageParam{
                 anthropic.NewBetaUserMessage(anthropic.NewBetaTextBlock("What's the weather in Paris?")),
@@ -157,7 +157,7 @@ func main() {
 
     for {
         resp, err := client.Messages.New(context.Background(), anthropic.MessageNewParams{
-            Model:     "{{OPUS_ID}}",
+            Model:     "claude-opus-5-6",
             MaxTokens: 16000,
             Messages:  messages,
             Tools:     tools,
@@ -178,6 +178,9 @@ func main() {
             case anthropic.TextBlock:
                 fmt.Println(variant.Text)
             case anthropic.ToolUseBlock:
+                if resp.StopReason != anthropic.StopReasonToolUse {
+                    log.Fatalf("stopped early, not running tools: %s", resp.StopReason)
+                }
                 // 4. Parse the tool input. Use variant.JSON.Input.Raw() to get the
                 //    raw JSON - block.Input is json.RawMessage, not the parsed value.
                 var in struct {
@@ -288,7 +291,7 @@ skills := []anthropic.SkillParams{
 }
 
 response, err := client.Messages.New(ctx, anthropic.MessageNewParams{
-    Model:     "{{OPUS_ID}}",
+    Model:     "claude-opus-5-6",
     MaxTokens: 16000,
     Container: anthropic.MessageCreateParamsContainerUnion{
         OfContainers: &anthropic.ContainerParams{Skills: skills},
@@ -306,7 +309,7 @@ if err != nil {
 
 // Later request on the same container. response.Container.ID is "" when the response has none.
 next := anthropic.MessageNewParams{
-    Model:     "{{OPUS_ID}}",
+    Model:     "claude-opus-5-6",
     MaxTokens: 16000,
     Container: anthropic.MessageCreateParamsContainerUnion{
         OfContainers: &anthropic.ContainerParams{Skills: skills},
@@ -348,7 +351,7 @@ Needs both halves on \`client.Beta.Messages.New\`: \`MCPServers\` and a \`BetaMC
 
 \`\`\`go
 response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-    Model:     "{{OPUS_ID}}",
+    Model:     "claude-opus-5-6",
     MaxTokens: 16000,
     Betas:     []anthropic.AnthropicBeta{anthropic.AnthropicBetaMCPClient2025_11_20},
     MCPServers: []anthropic.BetaRequestMCPServerURLDefinitionParam{
@@ -408,11 +411,11 @@ Server-side - no tool_result round-trip. The advisor model must be >= the execut
 
 \`\`\`go
 response, err := client.Beta.Messages.New(ctx, anthropic.BetaMessageNewParams{
-    Model:     "{{SONNET_ID}}", // executor
+    Model:     "claude-sonnet-5-6", // executor
     MaxTokens: 4096,
     Tools: []anthropic.BetaToolUnionParam{
         {OfAdvisorTool20260301: &anthropic.BetaAdvisorTool20260301Param{
-            Model: "{{OPUS_ID}}", // advisor
+            Model: "claude-opus-5-6", // advisor
         }},
     },
     Messages: []anthropic.BetaMessageParam{ /* ... */ },

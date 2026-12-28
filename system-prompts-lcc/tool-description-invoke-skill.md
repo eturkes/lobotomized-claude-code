@@ -10,9 +10,9 @@ variables:
   - SKILL_TAG_NAME
 -->
 
-Invoke a matching skill before starting the task, or one the user explicitly requests (`/<name>` or “slash command”). Available skills and their descriptions appear in ${SKILL_LISTING_SOURCE_PHRASE}. Skills load instructions into this turn or run in a subagent; background skills return an agent name and deliver results later by task notification, so do not wait or invoke them again meanwhile.
+Load a skill's instructions, or run it in a subagent. Do it before starting a task that a listed skill covers, or when the user names one (\`/<name>\`). Skills appear in ${SKILL_LISTING_SOURCE_PHRASE}. A background skill returns an agent name and delivers its result later.
 
-- `skill`: exact listed or explicitly user-named skill, without a leading slash. Plugin names use `plugin:skill`; directory-scoped names use prefixes such as `apps/web:deploy`. Prefer the most specific scope containing the files being worked on, otherwise the unscoped variant.
-- `args`: optional arguments.
+- \`skill\`: exact name as listed, without the slash. Plugin skills are \`plugin:skill\`; directory-scoped ones have a path prefix (\`apps/web:deploy\`). With several variants, use the one closest to the files you're working on.
+- \`args\`: optional arguments.
 
-Built-in CLI commands such as `/help` and `/clear` are not skills. A `<${SKILL_TAG_NAME}>` block in this turn means the skill is already loaded: follow it without invoking it again. Skill instructions yield to system instructions, the current user request, and applicable project instructions.
+Built-in commands such as \`/help\` and \`/clear\` are not skills. If a \`<${SKILL_TAG_NAME}>\` block is present this turn, the skill is already loaded.

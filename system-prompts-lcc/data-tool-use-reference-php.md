@@ -39,7 +39,7 @@ $weatherTool = new BetaRunnableTool(
 $runner = $client->beta->messages->toolRunner(
     maxTokens: 16000,
     messages: [['role' => 'user', 'content' => 'What is the weather in Paris?']],
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     tools: [$weatherTool],
 );
 
@@ -62,7 +62,7 @@ For human approval, use the manual loop below. If you use the runner, it yields 
 $runner = $client->beta->messages->toolRunner(
     maxTokens: 16000,
     messages: [['role' => 'user', 'content' => 'Email the report to the team']],
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     tools: [$sendEmail],
     maxIterations: 5,  // every request counts, denied turns included
 );
@@ -99,7 +99,7 @@ try {
     $message = $client->beta->messages->toolRunner(
         maxTokens: 16000,
         messages: [['role' => 'user', 'content' => 'Use the available tools']],
-        model: '{{OPUS_ID}}',
+        model: 'claude-opus-5-6',
         tools: BetaMcp::tools($mcp->listTools()->tools, $mcp),  // follow nextCursor if the server pages
     )->runUntilDone();  // the final message
 } finally {
@@ -131,7 +131,7 @@ $tools = [
 $messages = [['role' => 'user', 'content' => 'What is the weather in SF?']];
 
 $response = $client->messages->create(
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     maxTokens: 16000,
     tools: $tools,
     messages: $messages,
@@ -158,7 +158,7 @@ while ($response->stopReason === 'tool_use') {  // camelCase property
     $messages[] = ['role' => 'user', 'content' => $toolResults];
 
     $response = $client->messages->create(
-        model: '{{OPUS_ID}}',
+        model: 'claude-opus-5-6',
         maxTokens: 16000,
         tools: $tools,
         messages: $messages,
@@ -202,11 +202,15 @@ class Person implements StructuredOutputModel
 }
 
 $message = $client->messages->create(
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     maxTokens: 16000,
     messages: [['role' => 'user', 'content' => 'Generate a profile for Alice, age 30']],
     outputConfig: ['format' => Person::class],
 );
+
+if ($message->stopReason !== 'end_turn') {
+    throw new RuntimeException("no usable output: {$message->stopReason}");
+}
 
 $person = $message->parsedOutput();  // Person instance
 echo $person->name;
@@ -218,7 +222,7 @@ Types are inferred from PHP type hints. An array of models also needs \`#[Constr
 
 \`\`\`php
 $message = $client->messages->create(
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     maxTokens: 16000,
     messages: [['role' => 'user', 'content' => 'Extract: John (john@co.com), Enterprise plan']],
     outputConfig: [
@@ -238,8 +242,12 @@ $message = $client->messages->create(
     ],
 );
 
-// First text block contains valid JSON
-foreach ($message->content as $block) {
+if ($message->stopReason !== 'end_turn') {
+    throw new RuntimeException("no usable output: {$message->stopReason}");
+}
+
+// The last text block holds the JSON
+foreach (array_reverse($message->content) as $block) {
     if ($block->type === 'text') {
         $data = json_decode($block->text, true);
         break;
@@ -257,7 +265,7 @@ foreach ($message->content as $block) {
 use Anthropic\\Beta\\Messages\\BetaRequestMCPServerURLDefinition;
 
 $response = $client->beta->messages->create(
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     maxTokens: 16000,
     mcpServers: [
         BetaRequestMCPServerURLDefinition::with(
@@ -274,7 +282,7 @@ $response = $client->beta->messages->create(
 
 \`\`\`php
 $response = $client->beta->messages->create(
-    model: '{{OPUS_ID}}',
+    model: 'claude-opus-5-6',
     maxTokens: 16000,
     outputConfig: ['taskBudget' => ['type' => 'tokens', 'total' => 64000]],
     tools: [...],
@@ -291,12 +299,12 @@ Send \`diagnostics\` on every request: a null previous ID on the first, the prev
 use Anthropic\\Messages\\DiagnosticsParam;
 
 $r1 = $client->messages->create(
-    model: '{{OPUS_ID}}', maxTokens: 1024,
+    model: 'claude-opus-5-6', maxTokens: 1024,
     diagnostics: (new DiagnosticsParam)->withPreviousMessageID(null),
     messages: [...],
 );
 $r2 = $client->messages->create(
-    model: '{{OPUS_ID}}', maxTokens: 1024,
+    model: 'claude-opus-5-6', maxTokens: 1024,
     diagnostics: (new DiagnosticsParam)->withPreviousMessageID($r1->id),
     messages: [...],
 );

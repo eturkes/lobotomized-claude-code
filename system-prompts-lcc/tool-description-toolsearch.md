@@ -4,9 +4,7 @@ description: The bulk of the tool description.
 ccVersion: 2.1.178
 -->
 
-This tool takes a query, matches it against the deferred tool list, and returns the matched tools' complete JSONSchema definitions inside a <functions> block. Once a tool's schema appears in that result, it is callable exactly like any tool defined at the top of the prompt.
-
-Result format: each matched tool appears as one <function>{"description": "...", "name": "...", "parameters": {...}}</function> line inside the <functions> block — the same encoding as the tool list at the top of this prompt.
+It returns the full definitions of the matching tools, and from then on you call them like any other tool.
 
 Query forms:
 - "select:Read,Edit,Grep" — fetch these exact tools by name

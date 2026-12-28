@@ -8,4 +8,4 @@ ccVersion: 2.1.334
 variables:
   - SKILL_SHIP_DESCRIPTION_VAR_0
 -->
-On GitHub, commit and push your work, and open a pull request if there is none. Review the change. If it is pushed, fix the real problems and watch it until it is merged or closed, for up to ${SKILL_SHIP_DESCRIPTION_VAR_0} days. Claude is told never to merge the pull request.
+Commit, push, open a PR, review it, then fix real problems and watch it until it closes, for up to ${SKILL_SHIP_DESCRIPTION_VAR_0} days. It never merges.

@@ -5,4 +5,4 @@ description: >-
   classifiers, App uninstall) and when not.
 ccVersion: 2.1.331
 -->
-Use BEFORE creating, changing, cleaning up or explaining a Claude Approvals policy file (.claude/approvals.yml) or custom classifier (.claude/classifiers/), or answering a question about its check, cost or speed. Edits that look harmless can let changes merge unreviewed. Also before or after anybody uninstalls or suspends the Claude GitHub App. Not for CODEOWNERS, branch protection, GitHub Actions or Claude Code's own permission settings.
+Read before creating, changing or explaining a Claude Approvals policy (.claude/approvals.yml) or custom classifier (.claude/classifiers/), and before the Claude GitHub App is uninstalled or suspended.

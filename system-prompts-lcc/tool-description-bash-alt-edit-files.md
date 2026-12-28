@@ -5,4 +5,4 @@ ccVersion: 2.1.53
 variables:
   - EDIT_TOOL_NAME
 -->
-
+Edit files with ${EDIT_TOOL_NAME}.

@@ -5,4 +5,4 @@ description: >-
   inlined into the "# Memory" system-prompt section.
 ccVersion: 2.1.227
 -->
-`user`: who the user is (role, expertise, preferences). `feedback`: guidance the user has given on how you should work, both corrections and confirmed approaches; include the why. `project`: ongoing work, goals, or constraints not derivable from the code or git history; convert relative dates to absolute. `reference`: pointers to external resources (URLs, dashboards, tickets).
+`user`: who they are. `feedback`: how they want you to work, and why. `project`: goals and constraints that the code and git history don't show, with absolute dates. `reference`: links to outside resources.

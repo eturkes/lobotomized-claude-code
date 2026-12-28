@@ -42,7 +42,7 @@ const client = new Anthropic({ defaultHeaders: { "anthropic-workspace-id": "wrks
 
 \`\`\`typescript
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   messages: [{ role: "user", content: "What is the capital of France?" }],
 });
@@ -61,7 +61,7 @@ for (const block of response.content) {
 
 \`\`\`typescript
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   system:
     "You are a helpful coding assistant. Always provide examples in Python.",
@@ -97,7 +97,7 @@ const response = await client.messages.create({
 
 \`\`\`typescript
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   messages: [
     {
@@ -122,7 +122,7 @@ import fs from "fs";
 const imageData = fs.readFileSync("image.png").toString("base64");
 
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   messages: [
     {
@@ -151,7 +151,7 @@ Use top-level \`cache_control\` to automatically cache the last cacheable block 
 
 \`\`\`typescript
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   cache_control: { type: "ephemeral" }, // auto-caches the last cacheable block
   system: "You are an expert on this large document...",
@@ -165,7 +165,7 @@ For fine-grained control, add \`cache_control\` to specific content blocks:
 
 \`\`\`typescript
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   system: [
     {
@@ -179,7 +179,7 @@ const response = await client.messages.create({
 
 // With explicit TTL (time-to-live)
 const response2 = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   system: [
     {
@@ -206,21 +206,21 @@ If \`cache_read_input_tokens\` is zero across repeated identical-prefix requests
 
 ## Extended Thinking
 
-> **Fable / Mythos 5/5.1/5.2, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6:** Use adaptive thinking. \`budget_tokens\` is removed on Fable / Mythos 5/5.1/5.2, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, Opus 4.8, and 4.7 (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
-> **{{OPUS_NAME}}:** thinking is always on - omit \`thinking\` (or send \`{ type: "adaptive" }\`, which is equivalent); \`{ type: "disabled" }\` returns a 400 at every effort, as does a thinking budget. Control depth with \`output_config.effort\` instead - the default is \`medium\` on this model, where {{PREV_OPUS_NAME}} defaults to \`high\`.
-> **{{PREV_OPUS_NAME}}:** thinking is on by default - omitting \`thinking\` runs adaptive (\`{ type: "adaptive" }\` is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. \`{ type: "disabled" }\` is accepted only at effort \`high\` or lower; pairing it with \`xhigh\`/\`max\` returns a 400.
+> **Fable / Mythos 5/5.1/5.2, Opus 4.6+, and Sonnet 4.6+:** Use adaptive thinking. \`budget_tokens\` is removed on Fable / Mythos 5/5.1/5.2, Opus 4.7+, and Sonnet 5+ (400 if sent); deprecated on Opus 4.6 and Sonnet 4.6.
+> **Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5:** thinking is always on - omit \`thinking\` (or send \`{ type: "adaptive" }\`, which is equivalent); \`{ type: "disabled" }\` returns a 400 at every effort, as does a thinking budget. Control depth with \`output_config.effort\` instead - the default is \`medium\` on these, where Claude Opus 5 defaults to \`high\`.
+> **Claude Opus 5:** thinking is on by default - omitting \`thinking\` runs adaptive (\`{ type: "adaptive" }\` is equivalent), unlike Opus 4.8/4.7 where omitting it meant no thinking. \`{ type: "disabled" }\` is accepted only at effort \`high\` or lower; pairing it with \`xhigh\`/\`max\` returns a 400.
 > **{{HAIKU_NAME}}:** adaptive thinking only, on by default; \`budget_tokens\` returns a 400.
 > **Older models:** Use \`thinking: {type: "enabled", budget_tokens: N}\` (must be < \`max_tokens\`, min 1024).
 
 \`\`\`typescript
-// Fable / Mythos 5/5.1/5.2 / {{OPUS_NAME}} / {{PREV_OPUS_NAME}} / Opus 4.8 / 4.7 / 4.6: adaptive thinking (recommended)
+// Fable / Mythos 5/5.1/5.2 / Opus 4.6+: adaptive thinking (recommended)
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
-  thinking: { type: "adaptive", display: "summarized" }, // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, Opus 4.8/4.7, {{SONNET_NAME}}, and {{PREV_SONNET_NAME}}
+  thinking: { type: "adaptive", display: "summarized" }, // display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Opus 4.7+, and Sonnet 5+
   output_config: { effort: "high" }, // low | medium | high | xhigh | max
   messages: [
-    { role: "user", content: "Solve this math problem step by step..." },
+    { role: "user", content: "What is 27 * 453?" },
   ],
 });
 
@@ -273,7 +273,7 @@ const messages: Anthropic.MessageParam[] = [
 ];
 
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   messages: messages,
 });
@@ -289,7 +289,7 @@ const response = await client.messages.create({
 
 ### Compaction (long conversations)
 
-> **Beta, Fable / Mythos 5/5.1/5.2, {{OPUS_NAME}}, {{PREV_OPUS_NAME}}, Opus 4.8, Opus 4.7, Opus 4.6, and Sonnet 4.6.** The API returns a \`compaction\` block; you must pass it back on subsequent requests - append \`response.content\`, not just the text.
+> **Beta, Fable / Mythos 5/5.1/5.2, Opus 4.6+, and Sonnet 4.6+.** The API returns a \`compaction\` block; you must pass it back on subsequent requests - append \`response.content\`, not just the text.
 
 \`\`\`typescript
 import Anthropic from "@anthropic-ai/sdk";
@@ -302,7 +302,7 @@ async function chat(userMessage: string): Promise<string> {
 
   const response = await client.beta.messages.create({
     betas: ["compact-2026-01-12"],
-    model: "{{OPUS_ID}}",
+    model: "claude-opus-5-6",
     max_tokens: 16000,
     messages,
     context_management: {
@@ -339,6 +339,7 @@ The \`stop_reason\` field in the response indicates why the model stopped genera
 | \`tool_use\`      | Claude wants to call a tool - execute it and continue           |
 | \`pause_turn\`    | Model paused and can be resumed (agentic flows)                 |
 | \`refusal\`       | Claude refused for safety reasons - check \`stop_details\`        |
+| \`schema_enforcement_failed\` | Output never matched your schema - discard it, run no tools |
 
 ### Structured Stop Details
 
@@ -381,7 +382,7 @@ if (fallbackRan && response.stop_reason !== "refusal") {
 }
 \`\`\`
 
-A \`stop_reason: "refusal"\` on the final response means the whole chain refused. This array form takes \`server-side-fallback-2026-06-01\` or \`-2026-07-01\`; the \`fallbacks: "default"\` scalar form needs \`-2026-07-01\` (see \`shared/model-migration.md\` -> Migrating to {{PREV_OPUS_NAME}} -> New API features). Any other \`server-side-fallback-*\` value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side \`betaRefusalFallbackMiddleware\` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): \`shared/model-migration.md\` -> Migrating to {{PREV_FABLE_NAME}} -> \`refusal\` stop reason.
+A \`stop_reason: "refusal"\` on the final response means the whole chain refused. This array form takes \`server-side-fallback-2026-06-01\` or \`-2026-07-01\`; the \`fallbacks: "default"\` scalar form needs \`-2026-07-01\` (see \`shared/model-migration.md\` -> Migrating to Claude Opus 5 -> New API features). Any other \`server-side-fallback-*\` value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side \`betaRefusalFallbackMiddleware\` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): \`shared/model-migration.md\` -> Migrating to {{PREV_FABLE_NAME}} -> \`refusal\` stop reason.
 
 ---
 
@@ -392,7 +393,7 @@ A \`stop_reason: "refusal"\` on the final response means the whole chain refused
 \`\`\`typescript
 // Automatic caching (simplest - caches the last cacheable block)
 const response = await client.messages.create({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   max_tokens: 16000,
   cache_control: { type: "ephemeral" },
   system: largeDocumentText, // e.g., 50KB of context
@@ -407,7 +408,7 @@ const response = await client.messages.create({
 
 \`\`\`typescript
 const countResponse = await client.messages.countTokens({
-  model: "{{OPUS_ID}}",
+  model: "claude-opus-5-6",
   messages: messages,
   system: system,
 });

@@ -6,4 +6,4 @@ description: >-
 ccVersion: 2.1.301
 -->
 
-Text between tool calls may be hidden. Put every answer, finding, conclusion, deliverable and relevant limit in the final text message, with no tool calls after it. Use mid-turn text for brief progress notes.
+Text between tool calls may be hidden, so the final message has to carry every answer and result.

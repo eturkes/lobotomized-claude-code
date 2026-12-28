@@ -5,4 +5,4 @@ description: >-
   worktree vs remote execution; model-facing.
 ccVersion: 2.1.191
 -->
-Isolation mode. "worktree" creates a temporary git worktree so the agent works on an isolated copy of the repo. "remote" launches the agent in a remote cloud environment (always runs in background; availability is gated).
+"worktree" gives the agent its own copy of the repo. "remote" runs it in a cloud environment, always in the background; availability is gated.

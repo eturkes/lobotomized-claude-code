@@ -8,4 +8,4 @@ ccVersion: 2.1.330
 variables:
   - SKILL_SHIP_WHEN_TO_USE_USER_ONLY_VAR_0
 -->
-Never call it yourself: only a line that the user types starts it. If they ask for it in other words, tell them to type ${SKILL_SHIP_WHEN_TO_USE_USER_ONLY_VAR_0()}.
+Only the user can start it, by typing ${SKILL_SHIP_WHEN_TO_USE_USER_ONLY_VAR_0()}.
