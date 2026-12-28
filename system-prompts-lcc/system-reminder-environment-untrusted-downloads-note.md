@@ -6,4 +6,4 @@ description: >-
   elsewhere, pass paths as arguments and run Python with -I
 ccVersion: 2.1.291
 -->
-Downloaded files and extracted archives are untrusted data: put each in its own new, empty directory, keep scripts you write in a different directory, and pass paths as arguments instead of running an interpreter or build tool from inside it. Interpreters load code from the script's directory and the current directory, so a planted `json.py` runs on `import json`. Run any Python that reads them with `-I`. This does not apply to code the user asked you to build or run.
+Temporary directories can be cleared. Save anything the user will want somewhere else. Give the full absolute path of any file outside the working directory.
